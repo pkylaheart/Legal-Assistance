@@ -1,0 +1,56 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}All requests{% endblock %}
+{% block content %}
+{% include "core/_page_head.html" with title="All requests" %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="requests" %}
+
+  <form method="get" class="card staff-filters">
+    <label class="small lbl sflt-full" style="flex:2 1 240px">Search<input type="text" name="q" value="{{ q }}" placeholder="Reference, title or citizen" class="input"></label>
+    <label class="small lbl sflt-half" style="flex:1 1 150px">Type
+      <select name="kind" class="input">
+        <option value="">All types</option>
+        {% for value, label in kinds %}<option value="{{ value }}" {% if value == kind %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></label>
+    <label class="small lbl sflt-half" style="flex:1 1 150px">Status
+      <select name="status" class="input">
+        <option value="">All statuses</option>
+        {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></label>
+    <label class="small lbl sflt-half" style="flex:1 1 150px">Handled by
+      <select name="assigned" class="input">
+        <option value="">Anyone</option>
+        <option value="me" {% if assigned == "me" %}selected{% endif %}>Me</option>
+        <option value="none" {% if assigned == "none" %}selected{% endif %}>Nobody yet</option>
+        {% for p in people %}<option value="{{ p.pk }}" {% if p.pk|stringformat:"s" == assigned %}selected{% endif %}>{{ p.get_full_name|default:p.username }}</option>{% endfor %}
+      </select></label>
+    <label class="small lbl sflt-half" style="flex:1 1 170px">Sort by
+      <select name="sort" class="input">
+        {% for value, label in sorts %}<option value="{{ value }}" {% if value == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></label>
+    <label class="small lbl sflt-half" style="flex:1 1 150px">Sent from<input type="date" name="date_from" value="{{ date_from }}" class="input"></label>
+    <label class="small lbl sflt-half" style="flex:1 1 150px">Sent to<input type="date" name="date_to" value="{{ date_to }}" class="input"></label>
+    <label class="small sflt-full" style="flex:1 1 220px;padding-bottom:16px"><input type="checkbox" name="needs_reply" value="1" {% if needs_reply %}checked{% endif %}> Only ones waiting for our reply</label>
+    <div class="row" style="flex:none"><button class="btn-small btn">Filter</button><a href="{% url 'staff_requests' %}" class="btn-small btn-white">Clear</a></div>
+  </form>
+
+  <div class="card table-wrap" data-live="list">
+    <table class="table sstk">
+      <tr class="sstk-head"><th>Reference</th><th>Citizen</th><th>Type</th><th>Title</th><th>Status</th><th>Updated</th></tr>
+      {% for r in page %}
+        <tr>
+          <td data-label="Reference" style="white-space:nowrap"><a href="{% url 'staff_request_detail' r.pk %}"><b>{{ r.reference }}</b></a></td>
+          <td data-label="Citizen">{{ r.user.get_full_name|default:r.user.username }}</td>
+          <td data-label="Type">{{ r.get_kind_display }}<br><span class="small muted">{{ r.practice_area }}</span></td>
+          <td data-label="Title"><a href="{% url 'staff_request_detail' r.pk %}">{{ r.title|truncatechars:40 }}</a>{% if r.last_role == "citizen" and r.is_open %} <span class="badge badge-new">Needs reply</span>{% endif %}</td>
+          <td data-label="Status" style="white-space:nowrap"><span class="badge {{ r.badge }}">{{ r.status }}</span>{% if r.assigned_to %}<br><span class="small muted">With {{ r.assigned_to.get_full_name|default:r.assigned_to.username }}</span>{% endif %}</td>
+          <td class="small muted" data-label="Updated" style="white-space:nowrap">{{ r.updated_at|date:"M j, g:i A" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="muted">No requests match these filters. Try clearing them.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% include "staff/_pager.html" %}
+</section>
+{% endblock %}

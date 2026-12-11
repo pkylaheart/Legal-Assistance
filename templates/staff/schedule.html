@@ -1,0 +1,194 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}Calendar · Staff{% endblock %}
+{% block content %}
+{% include "core/_page_head.html" with title="Calendar" sub="Citizens can only book times that are open here." %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="calendar" %}
+
+  <div class="card stack" style="gap:14px" data-live="sched" data-live-reload>
+    <div class="scal-nav">
+      <h2 class="scal-title">{% if view == "week" %}{{ week_title }}{% else %}{{ month|date:"F Y" }}{% endif %}</h2>
+      <div class="row" style="gap:10px">
+        <div class="scal-switch" role="group" aria-label="Calendar view">
+          <a href="?week={{ week_link|date:'Y-m-d' }}" class="{% if view == 'week' %}is-on{% endif %}" {% if view == 'week' %}aria-current="true"{% endif %}>Week</a>
+          <a href="?month={{ month_link|date:'Y-m' }}" class="{% if view == 'month' %}is-on{% endif %}" {% if view == 'month' %}aria-current="true"{% endif %}>Month</a>
+        </div>
+        {% if view == "week" %}
+          {% if prev_week %}<a href="?week={{ prev_week|date:'Y-m-d' }}" class="btn-small btn-white" aria-label="Previous week">&larr; Prev</a>{% endif %}
+          {% if not is_this_week %}<a href="{% url 'staff_schedule' %}" class="btn-small btn-white">Today</a>{% endif %}
+          {% if next_week %}<a href="?week={{ next_week|date:'Y-m-d' }}" class="btn-small btn-white" aria-label="Next week">Next &rarr;</a>{% endif %}
+        {% else %}
+          {% if prev_month %}<a href="?month={{ prev_month|date:'Y-m' }}" class="btn-small btn-white" aria-label="Previous month: {{ prev_month|date:'F Y' }}">&larr; {{ prev_month|date:"M" }}</a>{% endif %}
+          {% if not is_this_month %}<a href="?month={{ today|date:'Y-m' }}" class="btn-small btn-white">Today</a>{% endif %}
+          {% if next_month %}<a href="?month={{ next_month|date:'Y-m' }}" class="btn-small btn-white" aria-label="Next month: {{ next_month|date:'F Y' }}">{{ next_month|date:"M" }} &rarr;</a>{% endif %}
+        {% endif %}
+      </div>
+    </div>
+
+    {% if view == "week" %}
+    <div class="scal-gw-wrap">
+      <div class="scal-gw" role="grid" aria-label="Week of {{ week_start|date:'F j, Y' }}" style="--n:{{ week_cols }}">
+        <div class="scal-gw-corner"></div>
+        {% for d in week_days %}{% if d.show %}<div class="scal-gw-head{% if d.today %} is-today{% endif %}"><small>{{ d.date|date:"D" }}</small><span class="scal-gw-num">{{ d.date.day }}</span></div>{% endif %}{% endfor %}
+        {% if has_allday %}
+        <div class="scal-gw-adlabel">All day</div>
+        {% for d in week_days %}{% if d.show %}
+        <div class="scal-gw-ad">
+          {% for it in d.allday %}<button type="button" data-dialog="day-{{ d.date|date:'Ymd' }}" class="scal-gw-adchip {% if it.kind == 'closure' %}is-closed{% elif it.kind == 'holiday' %}is-holiday{% elif it.kind == 'slot' %}is-blocked{% elif 'Online' in it.a.mode %}is-online{% else %}is-appt{% endif %}">{% if it.kind == "closure" %}Closed{% elif it.kind == "holiday" %}{{ it.name }}{% elif it.kind == "slot" %}Blocked {{ it.s.time }}{% else %}{{ it.a.appointment_time }} {{ it.a.user.first_name|default:it.a.user.username }}{% endif %}</button>{% endfor %}
+        </div>
+        {% endif %}{% endfor %}
+        {% endif %}
+        <div class="scal-gw-axis">{% for h in week_hours %}<div class="scal-gw-hour"><span>{{ h.label }}</span></div>{% endfor %}</div>
+        {% for d in week_days %}{% if d.show %}
+        <div class="scal-gw-col{% if d.today %} is-today{% endif %}{% if d.off %} is-off{% elif d.date.weekday >= 5 %} is-weekend{% endif %}">
+          {% for h in week_hours %}<div class="scal-gw-row{% if h.lunch %} is-lunch{% endif %}"></div>{% endfor %}
+          {% for b in d.blocks %}
+            {% if b.kind == "appt" %}<button type="button" data-dialog="day-{{ d.date|date:'Ymd' }}" class="scal-gw-ev {% if 'Online' in b.a.mode %}is-online{% else %}is-appt{% endif %}" style="--r:{{ b.row }}" aria-label="{{ b.a.user.first_name|default:b.a.user.username }}, {{ b.range }}">
+              <b>{{ b.a.user.first_name|default:b.a.user.username }}</b><span>{{ b.range }}</span><span>{{ b.a.mode }}</span></button>
+            {% else %}<button type="button" data-dialog="day-{{ d.date|date:'Ymd' }}" class="scal-gw-ev is-blocked" style="--r:{{ b.row }}" aria-label="Blocked, {{ b.range }}">
+              <b>Blocked</b><span>{{ b.range }}</span><span>{{ b.s.reason }}</span></button>{% endif %}
+          {% endfor %}
+        </div>
+        {% endif %}{% endfor %}
+      </div>
+    </div>
+    {% else %}
+    <div class="scal-mg-wrap">
+      <div class="scal-mg" role="grid" aria-label="{{ month|date:'F Y' }}">
+        <div class="scal-mg-wd">Mon</div><div class="scal-mg-wd">Tue</div><div class="scal-mg-wd">Wed</div><div class="scal-mg-wd">Thu</div><div class="scal-mg-wd">Fri</div><div class="scal-mg-wd">Sat</div><div class="scal-mg-wd">Sun</div>
+        {% for week in weeks %}{% for c in week %}
+        <div class="scal-mg-cell{% if not c.in_month %} is-out{% endif %}{% if c.weekend %} is-weekend{% endif %}{% if c.closed %} is-closed{% endif %}{% if c.today %} is-today{% endif %}"{% if c.items %} data-dialog="day-{{ c.date|date:'Ymd' }}" role="button" tabindex="0" aria-label="{{ c.date|date:'l, F j' }}, {{ c.items|length }} item{{ c.items|length|pluralize }}"{% endif %}{% if c.today %} aria-current="date"{% endif %}>
+          <span class="scal-mg-num">{{ c.date.day }}</span>
+          <span class="scal-mg-chips">
+            {% for it in c.shown %}
+              {% if it.kind == "appt" %}<span class="scal-mg-chip {% if 'Online' in it.a.mode %}is-online{% else %}is-appt{% endif %}">{{ it.a.appointment_time }} {{ it.a.user.first_name|default:it.a.user.username }}</span>
+              {% elif it.kind == "closure" %}<span class="scal-mg-chip is-closed">Closed</span>
+              {% elif it.kind == "slot" %}<span class="scal-mg-chip is-blocked">{{ it.s.time }} blocked</span>
+              {% else %}<span class="scal-mg-chip is-holiday">{{ it.name }}</span>{% endif %}
+            {% endfor %}
+            {% if c.more %}<span class="scal-mg-more">+{{ c.more }} more</span>{% endif %}
+          </span>
+        </div>
+        {% endfor %}{% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="scal-legend small">
+      <span class="scal-key scal-appt">In person</span>
+      <span class="scal-key scal-online">Online</span>
+      <span class="scal-key scal-closed">Closed or holiday</span>
+      <span class="scal-key scal-blocked">Blocked time</span>
+    </div>
+    <p class="small muted" style="margin:0">Click a day with something on it to see the details, move an appointment, or open a closed day or time again.</p>
+  </div>
+
+  <div class="card stack" style="gap:12px" data-live="schedlist">
+    <div class="row-between"><b>{% if view == "week" %}This week{% else %}All of {{ month|date:"F" }}{% endif %}</b>
+      <span class="small muted">{% if appt_count %}{{ appt_count }} confirmed appointment{{ appt_count|pluralize }}{% else %}No confirmed appointments{% endif %} &middot; <a href="{% url 'staff_appointments' %}">All upcoming</a></span></div>
+    {% for d in list_days %}
+      <div class="scal-ls-day{% if d.today %} is-today{% endif %}">
+        <div class="scal-ls-date"><b>{{ d.date|date:"D, M j" }}</b></div>
+        <div class="scal-ls-items">
+          {% for it in d.items %}
+            {% if it.kind == "appt" %}
+              <div class="scal-ls-row {% if 'Online' in it.a.mode %}is-online{% else %}is-appt{% endif %}">
+                <span class="scal-ls-body"><b>{{ it.a.appointment_time }}</b> &middot; {{ it.a.user.get_full_name|default:it.a.user.username }} <span class="small muted">&middot; {{ it.a.mode }}</span><br>
+                  <a class="small" href="{% url 'staff_request_detail' it.a.pk %}">{{ it.a.details|truncatechars:70 }}</a></span>
+                <a href="{% url 'staff_appointment_reschedule' it.a.pk %}" class="btn-small btn-white">Move</a>
+              </div>
+            {% elif it.kind == "closure" %}
+              <form method="post" class="scal-ls-row is-closed" data-confirm="Open {{ it.c.date|date:'M j' }} for bookings again?">{% csrf_token %}<input type="hidden" name="action" value="remove_closure"><input type="hidden" name="pk" value="{{ it.c.pk }}">{% include "staff/_cal_state.html" %}
+                <span class="scal-ls-body"><b>Office closed</b><br><span class="small muted">{{ it.c.reason }}</span></span>
+                <button class="btn-small btn-white">Open again</button></form>
+            {% elif it.kind == "slot" %}
+              <form method="post" class="scal-ls-row is-blocked" data-confirm="Open {{ it.s.date|date:'M j' }} {{ it.s.time }} for bookings again?">{% csrf_token %}<input type="hidden" name="action" value="remove_slot"><input type="hidden" name="pk" value="{{ it.s.pk }}">{% include "staff/_cal_state.html" %}
+                <span class="scal-ls-body"><b>{{ it.s.time }} blocked</b><br><span class="small muted">{{ it.s.reason }}</span></span>
+                <button class="btn-small btn-white">Open again</button></form>
+            {% else %}
+              <div class="scal-ls-row is-holiday"><span class="scal-ls-body"><b>{{ it.name }}</b><br><span class="small muted">Public holiday (built in, always closed)</span></span></div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    {% empty %}
+      <p class="small muted" style="margin:0">Nothing on the calendar {% if view == "week" %}this week{% else %}this month{% endif %}.</p>
+    {% endfor %}
+  </div>
+
+  {% for d in dialog_days %}
+  <dialog id="day-{{ d.date|date:'Ymd' }}" class="staff-dialog">
+    <div class="stack" style="gap:12px">
+      <div class="row-between"><b>{{ d.date|date:"l, M j, Y" }}</b>{% if d.today %}<span class="badge badge-new">Today</span>{% endif %}</div>
+      <div class="stack" style="gap:10px">
+        {% for it in d.items %}
+          {% if it.kind == "appt" %}
+            <div class="row-between"><span style="flex:1 1 180px;min-width:0"><b>{{ it.a.appointment_time }}</b> · {{ it.a.user.get_full_name|default:it.a.user.username }} <span class="small muted">· {{ it.a.mode }}</span><br>
+              <a class="small" href="{% url 'staff_request_detail' it.a.pk %}">{{ it.a.details|truncatechars:60 }}</a></span>
+              <a href="{% url 'staff_appointment_reschedule' it.a.pk %}" class="btn-small btn-white" style="flex:none">Move</a></div>
+          {% elif it.kind == "closure" %}
+            <form method="post" class="row-between" data-confirm="Open {{ it.c.date|date:'M j' }} for bookings again?">{% csrf_token %}<input type="hidden" name="action" value="remove_closure"><input type="hidden" name="month" value="{{ month|date:'Y-m' }}"><input type="hidden" name="view" value="{{ view }}"><input type="hidden" name="week" value="{{ week_start|date:'Y-m-d' }}"><input type="hidden" name="day" value="{{ sel|date:'Y-m-d' }}"><input type="hidden" name="pk" value="{{ it.c.pk }}">
+              <span style="flex:1 1 180px;min-width:0"><b>Office closed</b><br><span class="small muted">{{ it.c.reason }}</span></span>
+              <button class="btn-small btn-white" style="flex:none">Open again</button></form>
+          {% elif it.kind == "slot" %}
+            <form method="post" class="row-between" data-confirm="Open {{ it.s.date|date:'M j' }} {{ it.s.time }} for bookings again?">{% csrf_token %}<input type="hidden" name="action" value="remove_slot"><input type="hidden" name="month" value="{{ month|date:'Y-m' }}"><input type="hidden" name="view" value="{{ view }}"><input type="hidden" name="week" value="{{ week_start|date:'Y-m-d' }}"><input type="hidden" name="day" value="{{ sel|date:'Y-m-d' }}"><input type="hidden" name="pk" value="{{ it.s.pk }}">
+              <span style="flex:1 1 180px;min-width:0"><b>{{ it.s.time }} blocked</b><br><span class="small muted">{{ it.s.reason }}{% if it.s.created_by %} · {{ it.s.created_by.get_full_name|default:it.s.created_by.username }}{% endif %}</span></span>
+              <button class="btn-small btn-white" style="flex:none">Open again</button></form>
+          {% else %}
+            <div><b>{{ it.name }}</b><br><span class="small muted">Public holiday (built in, always closed)</span></div>
+          {% endif %}
+        {% endfor %}
+      </div>
+      <div class="row" style="justify-content:flex-end"><button type="button" class="btn-small btn-white" data-close>Close</button></div>
+    </div>
+  </dialog>
+  {% endfor %}
+
+  <div class="grid-2">
+    <form method="post" class="card stack scal-form">
+      {% csrf_token %}<input type="hidden" name="action" value="add_closure"><input type="hidden" name="month" value="{{ month|date:'Y-m' }}"><input type="hidden" name="view" value="{{ view }}"><input type="hidden" name="week" value="{{ week_start|date:'Y-m-d' }}"><input type="hidden" name="day" value="{{ sel|date:'Y-m-d' }}">
+      <b>Close a whole day</b>
+      <p class="hint">Use this when Atty. Shine is away or the office is closed. Citizens who already booked that day are told right away.</p>
+      {% for err in closure_form.non_field_errors %}<div class="flash2 error">{{ err }}</div>{% endfor %}
+      <label class="small lbl">Day {{ closure_form.date }}{% for e in closure_form.date.errors %}<span class="small" style="color:#b00020">{{ e }}</span>{% endfor %}</label>
+      <label class="small lbl">Reason {{ closure_form.reason }}{% for e in closure_form.reason.errors %}<span class="small" style="color:#b00020">{{ e }}</span>{% endfor %}</label>
+      <div><button class="btn">Close this day</button></div>
+    </form>
+
+    <form method="post" class="card stack scal-form">
+      {% csrf_token %}<input type="hidden" name="action" value="add_slot"><input type="hidden" name="month" value="{{ month|date:'Y-m' }}"><input type="hidden" name="view" value="{{ view }}"><input type="hidden" name="week" value="{{ week_start|date:'Y-m-d' }}"><input type="hidden" name="day" value="{{ sel|date:'Y-m-d' }}">
+      <b>Block one time slot</b>
+      <p class="hint">Use this for a hearing or meeting. Only that hour disappears from the booking calendar.</p>
+      {% for err in slot_form.non_field_errors %}<div class="flash2 error">{{ err }}</div>{% endfor %}
+      <div class="row">
+        <label class="small lbl" style="flex:1 1 150px">Day {{ slot_form.date }}{% for e in slot_form.date.errors %}<br><span class="small" style="color:#b00020">{{ e }}</span>{% endfor %}</label>
+        <label class="small lbl" style="flex:1 1 150px">Time {{ slot_form.time }}{% for e in slot_form.time.errors %}<br><span class="small" style="color:#b00020">{{ e }}</span>{% endfor %}</label>
+      </div>
+      <label class="small lbl">Reason {{ slot_form.reason }}{% for e in slot_form.reason.errors %}<span class="small" style="color:#b00020">{{ e }}</span>{% endfor %}</label>
+      <div><button class="btn">Block this time</button></div>
+    </form>
+  </div>
+
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.querySelectorAll('form[data-confirm]').forEach(function (f) {
+    f.addEventListener('submit', function (e) { if (!window.confirm(f.dataset.confirm)) e.preventDefault(); });
+  });
+  document.querySelectorAll('[data-dialog]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var d = document.getElementById(b.dataset.dialog); d.showModal();
+      if (document.activeElement && document.activeElement !== d) document.activeElement.blur();
+    });
+  });
+  document.querySelectorAll('.scal-mg-cell[data-dialog]').forEach(function (c) {
+    c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.click(); } });
+  });
+  document.querySelectorAll('dialog.staff-dialog').forEach(function (d) {
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    d.querySelectorAll('[data-close]').forEach(function (c) { c.addEventListener('click', function () { d.close(); }); });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset=".55" stop-color="#e9a923"/><stop offset="1" stop-color="#b57411"/></linearGradient>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a4b2a"/><stop offset="1" stop-color="#4e2412"/></linearGradient>
+<linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#efe2c8"/></linearGradient></defs><ellipse cx="200" cy="292" rx="150" ry="14" fill="#1e0029" opacity=".45"/>
+<rect x="96" y="40" width="170" height="236" rx="8" fill="url(#p)" stroke="#c9b28a" stroke-width="3"/>
+<text x="181" y="82" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="20" fill="#5c3d63">CONTRACT</text>
+<g fill="#c9b28a"><rect x="118" y="100" width="126" height="6" rx="3"/><rect x="118" y="116" width="126" height="6" rx="3"/><rect x="118" y="132" width="100" height="6" rx="3"/><rect x="118" y="156" width="126" height="6" rx="3"/><rect x="118" y="172" width="80" height="6" rx="3"/></g>
+<path d="M120 238 c10 -18 20 6 30 -6 s14 -10 22 4" fill="none" stroke="#5c3d63" stroke-width="3" stroke-linecap="round"/><rect x="118" y="246" width="70" height="3" fill="#c9b28a"/>
+<circle cx="230" cy="232" r="26" fill="url(#g)" stroke="#8a5a0c" stroke-width="3"/><circle cx="230" cy="232" r="16" fill="none" stroke="#8a5a0c" stroke-width="2"/><path d="M216 254 l-8 30 l16 -8 l14 10 l-4 -32" fill="#ec1c6b"/>
+<g transform="rotate(35 300 180)"><rect x="290" y="70" width="22" height="150" rx="10" fill="url(#b)"/><rect x="290" y="150" width="22" height="12" fill="url(#g)"/><path d="M290 220 h22 l-11 36 z" fill="url(#g)" stroke="#8a5a0c" stroke-width="2"/></g></svg>

@@ -1,0 +1,41 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}Activity logs · Staff{% endblock %}
+{% block content %}
+{% include "core/_page_head.html" with title="Activity logs" sub="Who did what, and when. Read-only." %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="activity" %}
+
+  <form method="get" class="card staff-filters">
+    <label class="small lbl sflt-full" style="flex:2 1 220px">Search<input type="text" name="q" value="{{ q }}" placeholder="Reference, person or detail" class="input"></label>
+    <label class="small lbl sflt-half" style="flex:1 1 180px">Action
+      <select name="action" class="input">
+        <option value="">All actions</option>
+        {% for value, label in actions %}<option value="{{ value }}" {% if value == action %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></label>
+    <label class="small lbl sflt-half" style="flex:1 1 180px">Staff member
+      <select name="who" class="input">
+        <option value="">All staff</option>
+        {% for p in people %}<option value="{{ p.pk }}" {% if p.pk|stringformat:"s" == who %}selected{% endif %}>{{ p.get_full_name|default:p.username }}</option>{% endfor %}
+      </select></label>
+    <div class="row" style="flex:none"><button class="btn-small btn">Filter</button><a href="{% url 'staff_activity' %}" class="btn-small btn-white">Clear</a></div>
+  </form>
+
+  <div class="card table-wrap">
+    <table class="table">
+      <tr><th>When</th><th>Staff member</th><th>Action</th><th>Item</th><th>Details</th></tr>
+      {% for a in page %}
+        <tr>
+          <td class="small muted" style="white-space:nowrap">{{ a.created_at|date:"M j, Y g:i A" }}</td>
+          <td>{{ a.actor.get_full_name|default:a.actor_name|default:"System" }}</td>
+          <td>{{ a.get_action_display }}</td>
+          <td><b>{{ a.target|default:"–" }}</b></td>
+          <td class="small">{{ a.detail|default:"–" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="muted">No activity recorded yet. Replies, status changes and other staff actions will show up here.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% include "staff/_pager.html" %}
+</section>
+{% endblock %}

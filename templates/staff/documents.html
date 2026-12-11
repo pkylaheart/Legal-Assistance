@@ -1,0 +1,66 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}Documents · Staff{% endblock %}
+{% block content %}
+{% include "core/_page_head.html" with title="Documents" %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="docs" %}
+
+  <nav class="staff-tabs" aria-label="Document lists" data-live="tabs">
+    {% for key, label, n, qs in tabs %}<a href="?{{ qs }}" {% if tab == key %}class="is-on" aria-current="page"{% endif %}>{{ label }} ({{ n }})</a>{% endfor %}
+  </nav>
+
+  <form method="get" class="card staff-filters">
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <label class="small lbl" style="flex:2 1 240px">Search<input type="text" name="q" value="{{ q }}" placeholder="Reference, citizen or file name" class="input"></label>
+    {% if tab != "waiting" %}
+    <label class="small lbl" style="flex:1 1 170px">Type
+      <select name="kind" class="input">
+        <option value="">All types</option>
+        {% for value, label in kinds %}<option value="{{ value }}" {% if value == kind %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></label>
+    {% endif %}
+    <div class="row" style="flex:none"><button class="btn-small btn">Filter</button><a href="?tab={{ tab }}" class="btn-small btn-white">Clear</a></div>
+  </form>
+
+  <div class="card table-wrap" data-live="list">
+    {% if tab == "waiting" %}
+    <table class="table appt-table">
+      <tr><th>Request</th><th>Citizen</th><th>What we asked</th><th>Waiting since</th><th>Actions</th></tr>
+      {% for r in page %}
+        <tr>
+          <td><a href="{% url 'staff_request_detail' r.pk %}"><b>{{ r.reference }}</b></a><br><span class="small muted">{{ r.title|truncatechars:50 }}</span></td>
+          <td>{% if r.user.is_staff %}{{ r.user.get_full_name|default:r.user.username }}{% else %}<a href="{% url 'staff_citizen_detail' r.user_id %}">{{ r.user.get_full_name|default:r.user.username }}</a>{% endif %}<br><span class="small muted">{{ r.user.email }}</span></td>
+          <td class="small">{{ r.asked_text|default:"Additional information requested."|truncatechars:110 }}{% if r.new_docs %}<br><span class="badge badge-green">{{ r.new_docs }} new file{{ r.new_docs|pluralize }} sent</span>{% endif %}</td>
+          <td class="small" style="white-space:nowrap">{{ r.updated_at|date:"M j, Y" }}<br><span class="muted">{{ r.updated_at|timesince }} ago</span></td>
+          <td class="appt-cell"><div class="appt-actions">
+            <a href="{% url 'staff_request_detail' r.pk %}" class="btn-small btn-white">Open request</a>
+            <button type="button" class="btn-small btn-white" data-dialog="ask-w{{ r.pk }}">Ask again</button>
+            <dialog id="ask-w{{ r.pk }}" class="staff-dialog">{% include "staff/_doc_ask_form.html" with r=r %}</dialog>
+          </div></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="muted">{% if q %}No waiting requests match this search.{% else %}No request is waiting for a document or more information.{% endif %}</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <table class="table appt-table">
+      <tr><th>Document</th><th>Request</th><th>Citizen</th><th>Review</th><th>Actions</th></tr>
+      {% for d in page %}
+        <tr>
+          <td><b>{{ d.get_kind_display }}</b><br><span class="small muted">{{ d.filename|truncatechars:34 }}{% if d.size_label %} · {{ d.size_label }}{% else %} · file missing{% endif %}</span><br><span class="small muted">Sent {{ d.uploaded_at|date:"M j, Y g:i A" }}</span></td>
+          <td><a href="{% url 'staff_request_detail' d.request_id %}"><b>{{ d.request.reference }}</b></a><br><span class="small muted">{{ d.request.title|truncatechars:40 }}</span><br><span class="badge {{ d.request.badge }}">{{ d.request.status }}</span></td>
+          <td>{% if d.request.user.is_staff %}{{ d.request.user.get_full_name|default:d.request.user.username }}{% else %}<a href="{% url 'staff_citizen_detail' d.request.user_id %}"><b>{{ d.request.user.get_full_name|default:d.request.user.username }}</b></a>{% endif %}<br><span class="small muted">{{ d.request.user.email }}</span></td>
+          <td style="white-space:nowrap">{% if d.reviewed %}<span class="badge badge-green">Reviewed</span><br><span class="small muted">{{ d.reviewed_at|date:"M j, Y" }}{% if d.reviewed_by %}<br>by {{ d.reviewed_by.get_full_name|default:d.reviewed_by.username }}{% endif %}</span>{% else %}<span class="badge badge-yellow">Not reviewed</span>{% endif %}</td>
+          <td class="appt-cell">{% include "staff/_doc_actions.html" %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="muted">{% if q or kind %}No documents match. Try clearing the search.{% elif tab == "done" %}Nothing has been marked reviewed yet.{% else %}All documents are reviewed. New uploads appear here.{% endif %}</td></tr>
+      {% endfor %}
+    </table>
+    {% endif %}
+  </div>
+  {% include "staff/_pager.html" %}
+</section>
+{% endblock %}
+
+{% block scripts %}{% include "staff/_dialog_js.html" %}{% endblock %}

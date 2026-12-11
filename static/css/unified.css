@@ -1,0 +1,31 @@
+/* =========================================================
+   unified.css  (loaded last, after style.css and site.css)
+   One button system, shared small pieces (stars, sr-only, live status).
+   ========================================================= */
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+/* ---------- Rating stars (citizen feedback) ---------- */
+.fb-form { display: grid; gap: 10px; }
+.fb-form textarea { width: 100%; box-sizing: border-box; border: 1.5px solid #d6cedd; border-radius: 12px; padding: 10px 12px; font: inherit; resize: vertical; }
+.fb-pick { border: 0; margin: 0; padding: 0; display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: 2px; }
+.fb-pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.fb-pick label { font-size: 34px; line-height: 1; color: #d6cedd; cursor: pointer; padding: 0 2px; transition: color .12s, transform .12s; }
+.fb-pick label:hover, .fb-pick label:hover ~ label, .fb-pick input:checked ~ label { color: #f5a200; }
+.fb-pick label:hover { transform: scale(1.12); }
+.fb-pick input:focus-visible + label { outline: 3px solid #4a1a6b; outline-offset: 2px; border-radius: 6px; }
+.fb-stars { color: #f5a200; letter-spacing: 2px; font-size: 20px; }
+.fb-stars i { font-style: normal; color: #d6cedd; }
+
+/* ---------- Staff buttons: one size per kind, no stretching ---------- */
+.staff-app .btn, .staff-app .btn-white { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  height: 36px; min-height: 0; padding: 0 16px; line-height: 1; white-space: nowrap; border: 1px solid transparent; }
+.staff-app .btn.btn-small, .staff-app .btn-white.btn-small { height: 32px; padding: 0 14px; }
+
+/* Chat role label (Citizen / Staff / Attorney): small pill. site.css also has a .role card for another page. */
+.msg-meta .role { display: inline; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; gap: 0; background: #eee8f7; color: var(--purple); }
+.msg-meta .role-attorney { background: #ffe9a3; color: #5a3d00; }
+.msg-meta .role-system { background: #efefef; color: #4a4a4a; }
+
+/* Staff request page: keep the left column wide enough for a select and its button on one line. */
+.staff-app .chat-side { flex-basis: 380px; }

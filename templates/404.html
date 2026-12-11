@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<section class="container page-body center" style="padding:80px 0">
+  <h1>Page not found</h1>
+  <p class="muted">The page you're looking for doesn't exist or was moved.</p>
+  <a href="{% url 'home' %}" class="btn">Back to home</a>
+</section>
+{% endblock %}

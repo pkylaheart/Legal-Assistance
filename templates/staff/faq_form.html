@@ -1,0 +1,30 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}{% if item %}Edit FAQ{% else %}New FAQ{% endif %} · Staff{% endblock %}
+{% block content %}
+{% if item %}{% include "core/_page_head.html" with eyebrow="FAQ" title="Edit FAQ" sub="The chat uses the new text right away." %}
+{% else %}{% include "core/_page_head.html" with eyebrow="FAQ" title="New FAQ" sub="A question and answer for the support chat and its AI helper." %}{% endif %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="faqs" %}
+  <form method="post" class="card" novalidate>
+    {% csrf_token %}
+    {% for err in form.non_field_errors %}<div class="flash2 error">{{ err }}</div>{% endfor %}
+    <div class="sann-cols">
+      <div>
+        {% include "core/_field.html" with field=form.question hint="Written the way a citizen would ask it. Tapping it in the chat shows the answer." %}
+        {% include "core/_field.html" with field=form.answer hint="Plain text, up to 1,000 characters. No legal advice: the chat is only for using this website." %}
+        {% include "core/_field.html" with field=form.keywords %}
+      </div>
+      <div>
+        {% include "core/_field.html" with field=form.category %}
+        {% include "core/_field.html" with field=form.order %}
+        {% include "core/_field.html" with field=form.is_active %}
+        <p class="hint">Only the first {{ chat_limit }} shown FAQs (by order) reach the chat. When the AI helper reads a message, it checks the questions first, then looks for the keywords inside the message.</p>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn">Save FAQ</button>
+      <a href="{% url 'staff_faqs' %}" class="btn btn-white">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

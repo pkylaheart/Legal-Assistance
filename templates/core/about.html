@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}About Atty. Shine{% endblock %}
+{% block content %}
+<section class="about-top">
+  <div class="wrap">
+    <div class="about-card">
+      <img src="{% static 'img/lawyer-arch.png' %}" alt="Atty. Sunshine Abcede-Llaga" width="411" height="519">
+      <div>
+        <h1>Atty. Sunshine<br>Abcede-Llaga</h1>
+        <p class="lead">A lawyer and public servant from Lucena City, known to many as <b>Konsi Shine</b>. She has served on the City Council since 2013, fighting for <b>Kababaihan</b>, <b>Kabataan</b>, at <b>Katarungan</b>.</p>
+        <div class="about-facts">
+          <div><b>Since 2013</b><span>Lucena City Councilor</span></div>
+          <div><b>Floor Leader</b><span>Minority, 20th SP</span></div>
+          <div><b>Vice Chair</b><span>Women and Gender</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap story">
+  <div>
+    <h2>Her story</h2>
+    <p>Rhaetia Marie Carlos Abcede-Llaga, or simply <b>Sunshine</b>, grew up in Lucena in a family of public servants. Her father, human rights lawyer <b>Atty. Ed Abcede</b>, served as officer-in-charge of Lucena City after the 1986 EDSA People Power Revolution.</p>
+    <p>She became a lawyer and entered the City Council in 2013, where she was reportedly the only woman councilor for three straight terms. In 2022 she ran for mayor without a full slate, saying the people of Lucena were behind her. She returned to the Council in 2025.</p>
+    <p>She is also a wife and mother, and believes advocacy should never depend on holding a position.</p>
+  </div>
+  <div>
+    <h2>Her journey</h2>
+    <div class="timeline">
+      <div><b>2013</b><span>Elected Lucena City Councilor</span></div>
+      <div><b>2016</b><span>Re-elected for a second term</span></div>
+      <div><b>2019</b><span>Won a third straight term</span></div>
+      <div><b>2020</b><span>Joined the Angat Bayi Political Empowerment Fellowship</span></div>
+      <div><b>2022</b><span>Ran for Mayor of Lucena under the slogan “Ating Lucena, Kasali Ka.”</span></div>
+      <div><b>2025</b><span>Returned to the City Council for the 2025–2028 term</span></div>
+      <div><b>2026</b><span>Vice President, Lady Local Legislators League – Quezon Chapter</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="purple-zone">
+  <section class="wrap quote-band">
+    <blockquote>“Nothing about them, without them.”</blockquote>
+    <div>
+      <p>Her guiding rule: never decide for a community without the people who will be affected. Through the Angat Bayi fellowship she learned to lead with empathy, consult first, and listen to every sector.</p>
+      <em>“Hindi ikaw ang nasa sentro ng mga isinusulong mo kundi yung community.”</em>
+    </div>
+  </section>
+</div>
+
+<section class="wrap values">
+  <h2>What she stands for</h2>
+  <div class="val-grid">
+    {% with p1="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 15v6M9 18h6" p2="M5 9h14M5 15h14" p3="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20v-1a5 5 0 0 1 10 0v1M17 11a2.5 2.5 0 1 0 0-5M21 20v-1a4 4 0 0 0-3-3.9" p4="M4 5h16v11H9l-5 4zM8 10h.01M12 10h.01M16 10h.01" %}
+    <div class="val val-1"><span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2b0a3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ p1 }}"/></svg></span><h3>Women in leadership</h3><p>Women deserve equal opportunity and a seat where decisions are made, so policies reflect their real needs.</p><svg class="bg" viewBox="0 0 24 24" fill="none" stroke="#2b0a3d" stroke-width="1.6" aria-hidden="true"><path d="{{ p1 }}"/></svg></div>
+    <div class="val val-2"><span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="{{ p2 }}"/></svg></span><h3>Equality for all genders</h3><p>Equal respect and opportunity for everyone, whatever their gender.</p><svg class="bg" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><path d="{{ p2 }}"/></svg></div>
+    <div class="val val-3"><span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ p3 }}"/></svg></span><h3>Marginalized sectors</h3><p>Seniors, PWDs, young people and others often left out should help shape the decisions that affect them.</p><svg class="bg" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><path d="{{ p3 }}"/></svg></div>
+    <div class="val val-4"><span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ p4 }}"/></svg></span><h3>Listening first</h3><p>Programs are built with communities, not just handed to them. They know their problems best.</p><svg class="bg" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><path d="{{ p4 }}"/></svg></div>
+    {% endwith %}
+  </div>
+
+  <h2 style="margin-top:72px">Current roles</h2>
+  <div class="roles">
+    <div class="role"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4a1a6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg></span><div><b>City Councilor</b><span>Lucena City, 2025–2028 term</span></div></div>
+    <div class="role"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4a1a6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></svg></span><div><b>Minority Floor Leader</b><span>20th Sangguniang Panlungsod</span></div></div>
+    <div class="role"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4a1a6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 14v7M9 18h6"/></svg></span><div><b>Vice Chairperson</b><span>Committee on Women and Gender</span></div></div>
+    <div class="role"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4a1a6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20v-1a5 5 0 0 1 10 0v1M17 11a2.5 2.5 0 1 0 0-5M21 20v-1a4 4 0 0 0-3-3.9"/></svg></span><div><b>Vice President</b><span>Lady Local Legislators League – Quezon Chapter</span></div></div>
+  </div>
+
+  <div class="quote-box">
+    <img class="laurel l" src="{% static 'img/laurel.svg' %}" alt="">
+    <img class="laurel r" src="{% static 'img/laurel.svg' %}" alt="">
+    <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><g fill="none" stroke="#310142" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8v44M20 56h24M12 18h40M32 12a3 3 0 1 0 0 .1"/><path d="M14 18l-8 18h16zM50 18l-8 18h16z"/><path d="M6 36a8 5 0 0 0 16 0M42 36a8 5 0 0 0 16 0"/></g></svg>
+    <p>“It's not about the position but it's the service that you want to give out.”</p>
+    <div class="row" style="justify-content:center">
+      <a href="{% url 'request_new' 'ask' %}" class="b b-purple">Ask a legal question</a>
+      <a href="{% url 'request_new' 'book' %}" class="b b-white">Book a consultation</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

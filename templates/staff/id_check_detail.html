@@ -1,0 +1,82 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}ID · {{ citizen.get_full_name|default:citizen.username }} · Staff{% endblock %}
+{% block content %}
+{% include "core/_page_head.html" with eyebrow="ID verification" title=citizen.get_full_name|default:citizen.username sub="Compare the ID with the citizen's account details, then approve or reject it." %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="idchecks" %}
+<div data-live="idrow" data-live-reload hidden>{{ row.status }}|{{ row.reviewed_at|date:"U" }}|{{ row.submitted_at|date:"U" }}</div>
+  <a href="{% url 'staff_id_checks' %}" class="small">← Back to all IDs</a>
+
+  <div class="grid-2">
+    <div class="card stack" style="gap:10px">
+      <div class="row-between"><b>{{ row.id_type }}</b>
+        {% if row.status == "pending" %}<span class="badge badge-yellow">Pending</span>{% elif row.status == "verified" %}<span class="badge badge-green">Verified</span>{% else %}<span class="badge badge-red">Rejected</span>{% endif %}
+      </div>
+      <span class="small muted">Sent {{ row.submitted_at|date:"M j, Y g:i A" }} · {{ row.get_how_display }}</span>
+      {% for side, label, file in sides %}
+        <div class="stack" style="gap:6px">
+          <span class="small"><b>{{ label }}</b></span>
+          {% if file %}
+            <a href="{% url 'id_photo' row.pk side %}" target="_blank" rel="noopener"><img src="{% url 'id_photo' row.pk side %}" alt="{{ label }} of {{ row.id_type }}" style="max-width:100%;max-height:340px;border-radius:12px;border:1px solid var(--line);background:#faf7fd" onerror="this.replaceWith(document.createTextNode('This file can’t be previewed. Use “Open” to view or download it.'))"></a>
+            <a href="{% url 'id_photo' row.pk side %}" target="_blank" rel="noopener" class="small">Open {{ label|lower }} in a new tab</a>
+          {% else %}
+            <span class="small muted">No photo was uploaded for this side (demo submission).</span>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="stack">
+      <div class="card stack" style="gap:6px">
+        <b>Citizen details to compare</b>
+        <span class="small">Name: <b>{{ citizen.get_full_name|default:"–" }}</b></span>
+        <span class="small">Username: {{ citizen.username }}</span>
+        <span class="small">Email: {{ citizen.email|default:"–" }} · {% if citizen_profile.email_verified %}verified{% else %}not verified{% endif %}</span>
+        <span class="small">Mobile: {{ citizen_profile.phone|default:"–" }} · {% if citizen_profile.phone_verified %}verified{% else %}not verified{% endif %}</span>
+        <span class="small">Town: {{ citizen_profile.city|default:"–" }}{% if citizen_profile.address %} · {{ citizen_profile.address }}{% endif %}</span>
+        <span class="small muted">Joined {{ citizen.date_joined|date:"M j, Y" }}</span>
+      </div>
+
+      <div class="card stack" style="gap:8px">
+        <b>Decision</b>
+        {% if row.reviewed_at %}
+          <span class="small muted">Last result: {{ row.get_status_display }} on {{ row.reviewed_at|date:"M j, Y g:i A" }}{% if row.reviewed_by %} by {{ row.reviewed_by.get_full_name|default:row.reviewed_by.username }}{% else %} (automatic){% endif %}.{% if row.reject_reason %}<br>Reason given: {{ row.reject_reason }}{% endif %}</span>
+        {% endif %}
+        <form method="post" class="stack" style="gap:8px" id="id-review">
+          {% csrf_token %}
+          <input type="hidden" name="seen_status" value="{{ row.status }}">
+          <label class="label" for="id_reason" style="margin:0">Reason (required when rejecting)</label>
+          <textarea name="reason" id="id_reason" rows="2" maxlength="200" class="input" placeholder="For example: the photo is blurry or the name can’t be read."></textarea>
+          <span class="hint">The citizen reads this reason in their notification and on the booking page.</span>
+          <div class="row">
+            <button type="submit" name="decision" value="approve" class="btn btn-small">Approve ID</button>
+            <button type="submit" name="decision" value="reject" class="btn btn-small btn-white">Reject ID</button>
+          </div>
+        </form>
+      </div>
+
+      {% if decisions %}
+      <div class="card stack" style="gap:6px">
+        <b>Decision history</b>
+        {% for d in decisions %}
+          <span class="small">{{ d.detail }}<br><span class="muted">{{ d.created_at|date:"M j, Y g:i A" }} · {{ d.actor.get_full_name|default:d.actor_name|default:"System" }}</span></span>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById('id-review').addEventListener('submit', function (e) {
+    var which = e.submitter ? e.submitter.value : '';
+    var reason = document.getElementById('id_reason').value.trim();
+    if (which === 'reject' && reason.length < 5) { e.preventDefault(); window.alert('Please write why the ID is rejected (at least 5 characters).'); return; }
+    var msg = which === 'approve' ? 'Approve this ID? The citizen will be told they can book.'
+                                  : 'Reject this ID? The citizen will be notified and asked to send a new one.';
+    if (!window.confirm(msg)) e.preventDefault();
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% load static %}
+<!-- ===== Floating support chat (AI helper for using the site; legal questions go to a real person) ===== -->
+<button type="button" class="chat-fab" id="chat-fab" aria-label="Open support chat" aria-expanded="false" aria-controls="chat-panel">
+  <svg id="fab-chat" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" stroke-width="2.8"/></svg>
+  <svg id="fab-x" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" style="display:none"><path d="M6 6l12 12M18 6L6 18"/></svg>
+</button>
+
+<div class="chat-panel" id="chat-panel" role="dialog" aria-label="Support">
+  {% if not user.is_authenticated %}
+  <div class="cp-home on" id="cp-home">
+    <div class="cp-hero">
+      <div class="row1"><img src="{% static 'img/logo-hd.png' %}" alt=""><button type="button" class="cp-x" data-close aria-label="Close chat">×</button></div>
+      <div class="hi">Hi!</div>
+      <div class="help">Please sign in to chat.</div>
+    </div>
+    <div class="cp-cards">
+      <a class="cp-card" href="{% url 'register' %}">
+        <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg></span>
+        <span style="flex:1"><b>Create an account</b><small>You need an account to use support chat</small></span>
+      </a>
+      <a class="cp-card" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">
+        <span style="flex:1"><b>Log in</b><small>Already have an account? Sign in to chat</small></span>
+        <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-2-7z"/></svg></span>
+      </a>
+    </div>
+  </div>
+  {% else %}
+  {% csrf_token %}
+  <div class="cp-home on" id="cp-home">
+    <div class="cp-hero">
+      <div class="row1"><img src="{% static 'img/logo-hd.png' %}" alt=""><button type="button" class="cp-x" data-close aria-label="Close chat">×</button></div>
+      <div class="hi">Hi{% if user.is_authenticated and user.first_name %} {{ user.first_name }}{% endif %}!</div>
+      <div class="help">How can we help?</div>
+    </div>
+    <div class="cp-cards">
+      <button type="button" class="cp-card" id="cp-ask">
+        <span style="flex:1"><b>Ask a question</b><small>Get answers about using the site</small></span>
+        <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-2-7z"/></svg></span>
+      </button>
+      <button type="button" class="cp-card" id="cp-person">
+        <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg></span>
+        <span style="flex:1"><b>Talk to a real person</b><small>For legal concerns</small></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="cp-thread" id="cp-thread">
+    <div class="cp-head">
+      <button type="button" class="back" id="cp-back" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2b0a3d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <span class="av" id="cp-av">AI</span>
+      <span class="title" id="cp-title">AI helper</span>
+      <button type="button" class="cp-x" data-close aria-label="Close chat">×</button>
+    </div>
+    <div class="cp-msgs"><div class="cp-msgs-inner" id="cp-msgs" aria-live="polite"></div></div>
+    <div class="cp-input">
+      <form id="cp-form" autocomplete="off">
+        <input id="cp-text" maxlength="500" placeholder="Type a message…" aria-label="Type a message">
+        <button type="submit" aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-2-7z"/></svg></button>
+      </form>
+    </div>
+  </div>
+
+  <div class="cp-tabs">
+    <button type="button" class="on" data-tab="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</button>
+    <button type="button" data-tab="chat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Messages</button>
+  </div>
+  {% endif %}
+</div>
+
+{% if user.is_authenticated %}{{ faqs|json_script:"faq-data" }}{% endif %}
+<script src="{% static 'js/support-chat.js' %}?v=4" data-handoff-url="{% url 'support_handoff' %}" data-send-url="{% url 'support_send' %}" data-history-url="{% url 'support_history' %}" defer></script>

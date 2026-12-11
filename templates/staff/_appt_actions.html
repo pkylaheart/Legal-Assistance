@@ -1,0 +1,22 @@
+<div class="appt-actions">
+  {% if a.status != "Scheduled" and mode != "past" and not a.problem %}
+    <form method="post" action="{% url 'staff_appointment_action' a.pk %}" data-confirm="Confirm {{ a.reference }} for {{ a.appointment_date|date:'M j' }}, {{ a.appointment_time }}? The citizen will be notified.">{% csrf_token %}<input type="hidden" name="action" value="confirm">{% if tab == 'requests' %}<input type="hidden" name="back" value="requests">{% endif %}<button class="btn-small btn">Confirm</button></form>
+  {% endif %}
+  {% if a.status == "Scheduled" and a.appointment_date <= today %}
+    <form method="post" action="{% url 'staff_appointment_action' a.pk %}" data-confirm="Mark {{ a.reference }} as completed?">{% csrf_token %}<input type="hidden" name="action" value="complete"><button class="btn-small btn">Completed</button></form>
+  {% endif %}
+  {% if mode != "past" %}<a href="{% url 'staff_appointment_reschedule' a.pk %}{% if tab == 'requests' %}?back=requests{% endif %}" class="btn-small btn-white">Move</a>{% endif %}
+  <button type="button" class="btn-small btn-white" data-dialog="dlg-{{ a.pk }}">{% if a.status == "Scheduled" %}Cancel{% else %}Decline{% endif %}</button>
+  <dialog id="dlg-{{ a.pk }}" class="staff-dialog">
+    <form method="post" action="{% url 'staff_appointment_action' a.pk %}" class="stack" style="gap:12px">
+      {% csrf_token %}{% if tab == 'requests' %}<input type="hidden" name="back" value="requests">{% endif %}<input type="hidden" name="action" value="{% if a.status == 'Scheduled' %}cancel{% else %}decline{% endif %}">
+      <div><b>{% if a.status == "Scheduled" %}Cancel{% else %}Decline{% endif %} {{ a.reference }}?</b><br>
+        <span class="small muted">{{ a.user.get_full_name|default:a.user.username }} · {{ a.appointment_date|date:"D, M j" }}, {{ a.appointment_time }}. The citizen will be notified and will see your reason.</span></div>
+      <textarea name="reason" rows="3" class="input" required minlength="5" maxlength="300" placeholder="Why? (for example: Atty. Shine has a court hearing that day)" aria-label="Reason for the citizen"></textarea>
+      <div class="row" style="justify-content:flex-end">
+        <button type="button" class="btn-small btn-white" data-close>Keep it</button>
+        <button class="btn-small btn">{% if a.status == "Scheduled" %}Cancel appointment{% else %}Decline appointment{% endif %}</button>
+      </div>
+    </form>
+  </dialog>
+</div>

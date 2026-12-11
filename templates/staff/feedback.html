@@ -1,0 +1,36 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}Feedback · Staff{% endblock %}
+{% block content %}
+{% include "core/_page_head.html" with title="Feedback" sub="Ratings left after a request was finished." %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="feedback" %}
+
+  <form method="get" class="card staff-filters">
+    <label class="small lbl sflt-full" style="flex:2 1 170px">Search{{ form.q }}</label>
+    <label class="small lbl sflt-half" style="flex:1 1 120px">Rating{{ form.rating }}</label>
+    <label class="small lbl sflt-half" style="flex:1 1 140px">From{{ form.date_from }}</label>
+    <label class="small lbl sflt-half" style="flex:1 1 140px">To{{ form.date_to }}</label>
+    <div class="row" style="flex:none"><button class="btn-small btn">Filter</button><a href="{% url 'staff_feedback' %}" class="btn-small btn-white">Clear</a></div>
+  </form>
+  {% for field in form %}{% for err in field.errors %}<div class="flash2 error">{{ err }}</div>{% endfor %}{% endfor %}
+
+  {% if count %}<p class="small muted" style="margin:0">{{ count }} response{{ count|pluralize }}{% if filtered %} match{{ count|pluralize:"es," }}{% endif %} · average rating {{ avg }} of 5</p>{% endif %}
+
+  <div class="card table-wrap" data-live="list">
+    <table class="table appt-table sstk">
+      <tr class="sstk-head"><th>Request</th><th>Citizen</th><th>Rating</th><th>Comment</th></tr>
+      {% for fb in page %}
+        <tr{% if fb.rating <= 2 %} class="sfb-low"{% endif %}>
+          <td data-label="Request"><a href="{% url 'staff_request_detail' fb.request.pk %}"><b>{{ fb.request.reference }}</b></a><br><span class="small muted">{{ fb.request.title|truncatechars:50 }}</span><br><span class="small muted">{{ fb.created_at|date:"M j, Y" }}</span></td>
+          <td class="small" data-label="Citizen" style="min-width:130px">{{ fb.request.user.get_full_name|default:fb.request.user.username }}</td>
+          <td data-label="Rating"><span class="sfb-stars" role="img" aria-label="{{ fb.rating }} out of 5">{% for n in stars %}{% if n <= fb.rating %}★{% else %}<i>★</i>{% endif %}{% endfor %}</span><br><span class="small muted sfb-num">{{ fb.rating }} of 5{% if fb.rating <= 2 %} · low{% endif %}</span></td>
+          <td class="small sfb-text" data-label="Comment">{% if fb.comment %}{{ fb.comment }}{% else %}<span class="muted">No comment</span>{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="muted"><div class="sfb-empty">{% if filtered %}<span>No feedback matches these filters.</span><a href="{% url 'staff_feedback' %}" class="btn-small btn-white">Clear filters</a>{% else %}<span>No feedback yet. A rating shows up here after a citizen rates a finished request.</span>{% endif %}</div></td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% include "staff/_pager.html" %}
+</section>
+{% endblock %}

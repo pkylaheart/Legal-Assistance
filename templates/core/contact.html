@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Contact Us{% endblock %}
+{% block content %}
+<section class="contact-page">
+  <span class="blob b1" aria-hidden="true"></span><span class="blob b2" aria-hidden="true"></span><span class="blob b3" aria-hidden="true"></span>
+  <div class="wrap contact-wrap">
+    {% if contact_sent %}
+    <div class="contact-success" id="contact-success" role="dialog" aria-modal="true" aria-labelledby="contact-success-title" tabindex="-1">
+      <div class="contact-success-card">
+        <h2 id="contact-success-title">Message sent</h2>
+        <p>Thanks, {{ contact_sent_name }}! We'll reply to your email within 1–3 working days.</p>
+        <button type="button" class="b b-purple" id="contact-success-done">Done</button>
+      </div>
+    </div>
+    {% endif %}
+
+    <h1>Get in touch</h1>
+    <p class="contact-lead">Send us a message and we'll reply within 1–3 working days.</p>
+
+    <div class="contact-grid">
+      <div class="contact-card contact-form-card">
+        <h2>Send a message</h2>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="contact-form-grid">
+            <div class="field contact-field">
+              <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+              {{ form.name }}
+              {% for error in form.name.errors %}<div class="contact-error">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="field contact-field">
+              <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+              {{ form.email }}
+              {% for error in form.email.errors %}<div class="contact-error">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="field contact-field">
+              <label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+              {{ form.phone }}
+              {% for error in form.phone.errors %}<div class="contact-error">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="field contact-field">
+              <label for="{{ form.topic.id_for_label }}">{{ form.topic.label }}</label>
+              {{ form.topic }}
+              {% for error in form.topic.errors %}<div class="contact-error">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="field contact-field contact-message-field">
+              <label for="{{ form.message.id_for_label }}">{{ form.message.label }}</label>
+              {{ form.message }}
+              {% for error in form.message.errors %}<div class="contact-error">{{ error }}</div>{% endfor %}
+            </div>
+          </div>
+          {% if form.non_field_errors %}
+            <div class="contact-error contact-form-error">{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>
+          {% endif %}
+          <div class="contact-submit-row">
+            <button type="submit" class="b b-purple contact-submit">Send message</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="contact-side">
+        <div class="contact-card contact-office-card">
+          <h2>Office details</h2>
+          <div class="contact-detail">
+            <div>Address</div>
+            <p>Sangguniang Panlungsod, Lucena City Government Complex, Brgy. Mayao Kanluran, Lucena City 4301</p>
+          </div>
+          <div class="contact-detail">
+            <div>Phone</div>
+            <p>{{ office.phone }}</p>
+          </div>
+          <div class="contact-detail">
+            <div>Email</div>
+            <p>{{ office.email }}</p>
+          </div>
+          <div class="contact-detail contact-detail-last">
+            <div>Hours</div>
+            <p>Mon – Fri, 9:00 AM – 5:00 PM</p>
+          </div>
+          <div class="contact-emergency"><b>Emergency?</b> Call 911. Don't wait for an online reply.</div>
+        </div>
+
+        <div class="contact-map-card">
+          <div class="contact-map-viewport" id="contact-map-viewport">
+            <div class="contact-map-art" id="contact-map-art">
+              <svg viewBox="0 0 520 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustrated map showing the City Government Complex">
+                <rect width="520" height="300" fill="#efe9e2"></rect>
+                <g fill="#e2d9cf">
+                  <rect x="20" y="20" width="120" height="80" rx="6"></rect>
+                  <rect x="170" y="20" width="150" height="80" rx="6"></rect>
+                  <rect x="350" y="20" width="150" height="110" rx="6"></rect>
+                  <rect x="20" y="130" width="120" height="150" rx="6"></rect>
+                  <rect x="350" y="160" width="150" height="120" rx="6"></rect>
+                </g>
+                <rect x="170" y="130" width="150" height="150" rx="8" fill="#d9ead0"></rect>
+                <g stroke="#fff" stroke-width="14" fill="none" stroke-linecap="round">
+                  <path d="M0 115 H520"></path>
+                  <path d="M155 0 V300"></path>
+                  <path d="M335 0 V300"></path>
+                  <path d="M0 145 C120 150 200 250 520 290" stroke-width="10"></path>
+                </g>
+                <path d="M0 115 H520" stroke="#f5c542" stroke-width="5"></path>
+                <text x="245" y="250" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="12" font-weight="700" fill="#5b7a4c">City Government Complex</text>
+                <g transform="translate(245 205)">
+                  <path d="M0 0c0 0-14-12-14-22a14 14 0 0 1 28 0c0 10-14 22-14 22z" fill="#ec1c6b"></path>
+                  <circle cx="0" cy="-22" r="5.5" fill="#fff"></circle>
+                </g>
+              </svg>
+            </div>
+            <div class="contact-map-controls" aria-label="Map controls">
+              <button type="button" id="contact-map-zoom-in" aria-label="Zoom in">+</button>
+              <button type="button" id="contact-map-zoom-out" aria-label="Zoom out">−</button>
+            </div>
+          </div>
+          <div class="contact-map-caption">
+            <b>Atty. Shine's office</b>
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=Lucena+City+Government+Complex" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/contact-page.js' %}" defer></script>
+{% endblock %}

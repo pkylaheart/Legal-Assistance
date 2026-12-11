@@ -1,0 +1,43 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}Citizens · Staff{% endblock %}
+{% block content %}
+{% include "core/_page_head.html" with title="Citizens" %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="citizens" %}
+
+  <form method="get" class="card staff-filters">
+    <label class="small lbl" style="flex:2 1 240px">Search<input type="text" name="q" value="{{ q }}" placeholder="Name, username, email or phone" class="input"></label>
+    <label class="small lbl" style="flex:1 1 160px">ID check
+      <select name="id" class="input">
+        <option value="">Any status</option>
+        {% for value, label in id_options %}<option value="{{ value }}" {% if value == idf %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></label>
+    <label class="small lbl" style="flex:1 1 160px">Show
+      <select name="flagged" class="input">
+        <option value="">All citizens</option>
+        <option value="1" {% if flagged %}selected{% endif %}>Flagged by Atty. Shine</option>
+      </select></label>
+    <div class="row" style="flex:none"><button class="btn-small btn">Filter</button><a href="{% url 'staff_citizens' %}" class="btn-small btn-white">Clear</a></div>
+  </form>
+
+  <div class="card table-wrap" data-live="list">
+    <table class="table appt-table">
+      <tr><th>Citizen</th><th>Contact</th><th>Verification</th><th>Requests</th></tr>
+      {% for u in page %}
+        <tr>
+          <td><a href="{% url 'staff_citizen_detail' u.pk %}"><b>{{ u.get_full_name|default:u.username }}</b></a>{% if u.profile.flagged_for_attorney %} <span class="badge badge-red">Flagged</span>{% endif %}<br><span class="small muted">Joined {{ u.date_joined|date:"M j, Y" }}</span></td>
+          <td class="small">{{ u.email|default:"No email" }}<br><span class="muted">{{ u.profile.phone|default:"No phone" }}{% if u.profile.city %} · {{ u.profile.city }}{% endif %}</span></td>
+          <td class="small" style="white-space:nowrap">
+            {% if u.profile.phone_verified %}<span class="badge badge-green">Phone</span>{% else %}<span class="badge badge-yellow">Phone not verified</span>{% endif %}
+            {% if u.id_check %}{% if u.id_check.status == "verified" %}<span class="badge badge-green">ID verified</span>{% elif u.id_check.status == "pending" %}<span class="badge badge-yellow">ID pending</span>{% else %}<span class="badge badge-red">ID rejected</span>{% endif %}{% else %}<br><span class="muted">No ID sent</span>{% endif %}
+          </td>
+          <td class="small" style="white-space:nowrap">{{ u.n_requests }} request{{ u.n_requests|pluralize }}{% if u.last_request %}<br><span class="muted">Last {{ u.last_request|date:"M j, Y" }}</span>{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="muted">{% if q or idf or flagged %}No citizens match. Try clearing the filters.{% else %}No citizens have signed up yet.{% endif %}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% include "staff/_pager.html" %}
+</section>
+{% endblock %}

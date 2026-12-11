@@ -1,0 +1,43 @@
+{% extends "staff/base_staff.html" %}
+{% load static %}
+{% block title %}{% if item %}Edit announcement{% else %}New announcement{% endif %} · Staff{% endblock %}
+{% block content %}
+{% if item %}{% include "core/_page_head.html" with eyebrow="Announcements" title="Edit announcement" sub="Changes to a published announcement show on the site right away." %}
+{% else %}{% include "core/_page_head.html" with eyebrow="Announcements" title="New announcement" sub="Save it as a draft first, or publish it right away." %}{% endif %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="announcements" %}
+  <form method="post" class="card" novalidate>
+    {% csrf_token %}
+    {% for err in form.non_field_errors %}<div class="flash2 error">{{ err }}</div>{% endfor %}
+    <div class="sann-cols">
+      <div>
+        {% include "core/_field.html" with field=form.title %}
+        {% include "core/_field.html" with field=form.summary hint="Shown on the banner. One or two short sentences, up to 240 characters." %}
+        {% include "core/_field.html" with field=form.content hint="Plain text. Leave a blank line between paragraphs." %}
+        {% include "core/_field.html" with field=form.details hint="One “Label: value” per line, up to 8 lines. Shown as a small table under the text." %}
+      </div>
+      <div>
+        {% include "core/_field.html" with field=form.type %}
+        {% include "core/_field.html" with field=form.published_on hint="Shown on the site. A published announcement with a future date stays hidden until that day." %}
+        <fieldset class="sann-pick">
+          <legend>{{ form.image.label }} <span class="req">*</span></legend>
+          <div class="sann-imgs">
+            {% for radio in form.image %}<label class="sann-img">{{ radio.tag }}<img src="{% static radio.data.value %}" alt=""><span>{{ radio.choice_label }}</span></label>{% endfor %}
+          </div>
+          {{ form.image.errors }}
+        </fieldset>
+        {% if item %}<p class="hint">Status: <b>{{ item.get_status_display }}</b>{% if item.is_scheduled %} (scheduled){% endif %} · Last edited by {% if item.updated_by %}{{ item.updated_by.get_full_name|default:item.updated_by.username }}{% else %}the system{% endif %}, {{ item.updated_at|date:"M j, Y g:i A" }}</p>{% endif %}
+      </div>
+    </div>
+    <div class="row">
+      {% if not item or item.status == "draft" %}
+        <button class="btn" name="publish" value="1">{% if item %}Save and publish{% else %}Publish{% endif %}</button>
+        <button class="btn btn-white" name="publish" value="0">Save as draft</button>
+      {% else %}
+        <button class="btn">Save changes</button>
+      {% endif %}
+      <a href="{% url 'staff_announcements' %}{% if item %}?tab={{ item.status }}{% endif %}" class="btn btn-white">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "core/portal.html" %}
+{% block title %}{{ req.reference }}{% endblock %}
+{% block portal %}
+<a href="{% url 'my_requests' %}" class="back-link">← Back to My requests</a>
+<div class="ph-row" style="margin-top:12px;align-items:flex-start">
+  <div><span class="small muted">{{ req.get_kind_display }} · {{ req.reference }}</span><h1 class="ph" style="margin-top:4px">{{ req.title }}</h1></div>
+</div>
+<div class="detail-grid">
+  <div class="card" style="padding:26px;border-radius:18px">
+    <h2 class="h3">Progress</h2>
+    <div class="steps-bar" data-live="steps">
+      {% for s in req.progress %}<div class="sb {{ s.state }}"><i></i><span>{{ s.label }}</span></div>{% endfor %}
+    </div>
+    <h2 class="h3" style="margin-top:32px">Details</h2>
+    <div class="info" data-live="info">
+      <div><span>Type</span><b>{{ req.get_kind_display }}</b></div>
+      <div><span>Practice area</span><b>{{ req.practice_area }}</b></div>
+      <div><span>Status</span><b>{{ req.status }}</b></div>
+      <div><span>Sent</span><b>{{ req.created_at|date:"M j, Y" }}</b></div>
+      {% if req.kind == "book" %}
+        <div><span>Schedule</span><b>{{ req.appointment_date|date:"D, M j" }}, {{ req.appointment_time }}</b></div>
+        <div><span>Meeting type</span><b>{{ req.get_mode_display }}</b></div>
+      {% endif %}
+      {% if req.kind == "complain" %}
+        <div><span>Against</span><b>{{ req.against }}</b></div>
+        {% if req.incident_date %}<div><span>When</span><b>{{ req.incident_date|date:"M j, Y" }}</b></div>{% endif %}
+        {% if req.incident_place %}<div><span>Where</span><b>{{ req.incident_place }}</b></div>{% endif %}
+      {% endif %}
+    </div>
+    <h2 class="h3" style="margin-top:32px">Documents</h2>
+    <div data-live="docs">
+    {% if req.status == "Need more info" %}<p class="small" style="margin:6px 0 0"><b>The office asked for more information.</b> Send a photo or PDF here, or reply in the conversation.</p>{% endif %}
+    {% for f in documents %}<p class="small" style="margin:8px 0 0"><a href="{% url 'attachment_file' f.pk %}" target="_blank" rel="noopener">{{ f.get_kind_display }}: {{ f.filename }}</a> <span class="muted">· {{ f.uploaded_at|date:"M j, Y" }}{% if f.reviewed %} · Reviewed by the office{% endif %}</span></p>
+    {% empty %}<p class="small muted" style="margin:8px 0 0">You have not sent any document for this request.</p>{% endfor %}
+    </div>
+    {% if can_send_document %}
+    <form method="post" action="{% url 'request_add_document' req.pk %}" enctype="multipart/form-data" style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">{% csrf_token %}
+      <input type="file" name="file" accept=".jpg,.jpeg,.png,.webp,.pdf" required aria-label="Choose a photo or PDF" style="flex:1 1 220px;min-width:0">
+      <button type="submit" class="b b-plum" style="min-height:44px">Send document</button>
+    </form>
+    <p class="small muted" style="margin:6px 0 0">Photos (JPG, PNG, WEBP) or PDF, up to 5 MB.</p>
+    {% endif %}
+  </div>
+  <div class="card" style="padding:26px;border-radius:18px;align-self:start">
+    <h2 class="h3">Conversation</h2>
+    <p class="small muted" style="margin:4px 0 0">{{ req.messages.count }} messages{% if last %} · last from {{ last.sender_name }}{% endif %}</p>
+    {% if last %}<div class="last-msg">{{ last.text|truncatechars:160 }}</div>{% endif %}
+    <a href="{% url 'messages_inbox' %}?r={{ req.pk }}" class="b b-plum" style="width:100%;justify-content:center;margin-top:16px">Open conversation</a>
+    <div data-live="feedback" style="margin-top:22px">
+    {% if feedback %}
+      <h2 class="h3">Your feedback</h2>
+      <p class="small" style="margin:6px 0 0"><span class="fb-stars" role="img" aria-label="{{ feedback.rating }} out of 5">{% for n in "12345" %}{% if forloop.counter <= feedback.rating %}★{% else %}<i>★</i>{% endif %}{% endfor %}</span> Thank you for rating our help.</p>
+      {% if feedback.comment %}<div class="last-msg">{{ feedback.comment }}</div>{% endif %}
+    {% elif can_rate %}
+      <h2 class="h3">How did we do?</h2>
+      <p class="small muted" style="margin:4px 0 10px">Your request is finished. A quick rating helps the office improve.</p>
+      <form method="post" action="{% url 'request_rate' req.pk %}" class="fb-form">{% csrf_token %}
+        <fieldset class="fb-pick"><legend class="sr-only">Rating</legend>
+          {% for n in "54321" %}<input type="radio" name="rating" id="fb{{ n }}" value="{{ n }}" required><label for="fb{{ n }}" title="{{ n }} out of 5"><span class="sr-only">{{ n }} out of 5</span>★</label>{% endfor %}
+        </fieldset>
+        <textarea name="comment" rows="3" maxlength="1000" placeholder="Anything you would like to tell us? (optional)" aria-label="Comment (optional)"></textarea>
+        <button type="submit" class="btn btn-primary btn-block">Send feedback</button>
+      </form>
+    {% endif %}
+    </div>
+    {% if req.appointment_label == "Pending" %}
+      <form method="post" action="{% url 'cancel_appointment' req.pk %}" onsubmit="return confirm('Cancel this appointment?');" style="margin-top:10px">{% csrf_token %}<button type="submit" class="mini mini-red" style="width:100%;justify-content:center;height:44px">Cancel appointment</button></form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

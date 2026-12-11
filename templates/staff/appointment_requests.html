@@ -1,0 +1,28 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}New appointment requests · Staff{% endblock %}
+{% block content %}
+{% include "core/_page_head.html" with title="Appointments" sub="Confirm, move or decline. The citizen is notified." %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="appts" %}
+  {% include "staff/_appt_tabs.html" %}
+
+  <div class="card table-wrap" data-live="list">
+    {% include "staff/_appt_table.html" with rows=rows empty="No new requests waiting for confirmation." mode="waiting" %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.querySelectorAll('form[data-confirm]').forEach(function (f) {
+    f.addEventListener('submit', function (e) { if (!window.confirm(f.dataset.confirm)) e.preventDefault(); });
+  });
+  document.querySelectorAll('[data-dialog]').forEach(function (b) {
+    b.addEventListener('click', function () { document.getElementById(b.dataset.dialog).showModal(); });
+  });
+  document.querySelectorAll('dialog.staff-dialog').forEach(function (d) {
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    d.querySelectorAll('[data-close]').forEach(function (c) { c.addEventListener('click', function () { d.close(); }); });
+  });
+</script>
+{% endblock %}

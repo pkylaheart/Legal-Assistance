@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Announcements{% endblock %}
+{% block content %}
+<section class="ann" data-live="ann" data-live-reload>
+  <h1>Announcements</h1>
+  <p class="ann-sub">News, events and office updates from Atty. Shine.</p>
+  {% if first %}
+  <div class="ann-hero" id="ann-hero" style="--ann-img:url('{{ first.img }}')">
+    <div class="ann-hero-meta" id="ann-meta">{{ first.type }} &middot; {{ first.date }}</div>
+    <div class="ann-hero-title" id="ann-title">{{ first.title }}</div>
+    <p class="ann-hero-body" id="ann-body">{{ first.body }}</p>
+    <div class="ann-dots" id="ann-dots">{% for a in items %}<button type="button" class="{% if forloop.first %}on{% endif %}" aria-label="Show announcement {{ forloop.counter }}"></button>{% endfor %}</div>
+  </div>
+  <article class="ann-full">
+    <div class="ann-full-meta"><span id="ann-fdate">{{ first.date }}</span> &middot; <b id="ann-ftype" style="color:{{ first.color }}">{{ first.type }}</b></div>
+    <h2 id="ann-ftitle">{{ first.title }}</h2>
+    <div id="ann-paras">{% for p in first.paras %}<p>{{ p }}</p>{% endfor %}</div>
+    <div class="ann-details" id="ann-details">{% for r in first.details %}<div><span>{{ r.k }}</span><span>{{ r.v }}</span></div>{% endfor %}</div>
+  </article>
+  {{ items|json_script:"ann-data" }}
+  <script src="{% static 'js/announcements.js' %}?v=1" defer></script>
+  {% else %}
+  <p class="ann-none">No announcements yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

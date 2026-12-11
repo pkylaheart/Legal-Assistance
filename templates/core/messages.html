@@ -1,0 +1,54 @@
+{% extends "core/portal.html" %}
+{% load static %}
+{% block title %}Messages{% endblock %}
+{% block portal %}
+<h1 class="ph">Messages</h1>
+{% if pane %}
+<div class="inbox">
+  <div class="inbox-list">
+    <div class="inbox-head">Conversations</div>
+    <div class="inbox-scroll hist-scroll">
+      {% for c in convos %}
+        <a href="?r={{ c.key }}" class="convo{% if c.on %} on{% endif %}">
+          <span class="convo-main">
+            <span class="convo-top"><b class="{% if c.unread %}unread{% endif %}">{{ c.title }}</b><small>{{ c.time }}</small></span>
+            <span class="convo-top"><span class="convo-prev">{{ c.preview }}</span>{% if c.unread %}<span class="cnt1">1</span>{% endif %}</span>
+          </span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="inbox-chat">
+    <div class="chat-top">
+      <div class="chat-who"><span class="av{% if pane.support %} av-pink{% endif %}">{{ pane.initials }}</span><span><b>{{ pane.title }}</b><small>{{ pane.sub }}</small></span></div>
+    </div>
+    <div class="chat-body hist-scroll" id="chat">
+      {% for m in pane.msgs %}
+        {% if m.sys %}
+          <div class="msys">{{ m.text }} &middot; {{ m.time }}</div>
+        {% else %}
+          <div class="mwrap{% if m.me %} me{% endif %}">
+            <small>{{ m.label }}</small>
+            <div class="mbub mbub-{{ m.cls }}{% if pane.support %} mbub-sup{% endif %}">{{ m.text }}</div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    <form method="post" class="chat-send">
+      {% csrf_token %}
+      <input type="hidden" name="r" value="{% if pane.support %}support{% else %}{{ request.GET.r|default:'' }}{% endif %}">
+      <div class="chat-box">
+        <label for="id_text" class="hidden">Write a message</label>
+        <textarea name="text" id="id_text" rows="1" placeholder="Write a message…" required maxlength="2000">{{ draft }}</textarea>
+        <button type="submit" aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-2-7z"/></svg></button>
+      </div>
+      <small class="chat-note{% if warn %} warn{% endif %}">{% if warn %}{{ rude_msg }}{% else %}Urgent? Call {{ office.phone }}. Emergency? Call 911.{% endif %}</small>
+    </form>
+  </div>
+</div>
+<script>var c = document.getElementById('chat'); if (c) c.scrollTop = c.scrollHeight;</script>
+{% else %}
+<div class="card center" style="padding:40px"><p>No conversations yet. Send a request and our office will message you here.</p><a href="{% url 'choose_help' %}" class="b b-plum">Get legal help</a></div>
+{% endif %}
+{% endblock %}
+{% block scripts %}{{ block.super }}<script src="{% static 'js/inbox-live.js' %}?v=3" defer></script>{% endblock %}

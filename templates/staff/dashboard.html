@@ -1,0 +1,50 @@
+{% extends "staff/base_staff.html" %}
+{% load static %}
+{% block title %}Analytics · Staff{% endblock %}
+{% block content %}
+{% include "core/_page_head.html" with title="Analytics" %}
+
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="dash" %}
+
+  <form method="get" class="card staff-filters" data-manual id="ana-form" data-feed="{% url 'staff_analytics_data' %}">
+    <label class="small lbl sflt-full" style="flex:1 1 200px">Period
+      <select name="range" id="ana-range" class="input">
+        {% for key, label in ranges %}<option value="{{ key }}" {% if key == data.range %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></label>
+    <div class="row" style="flex:none">
+      <a href="{% url 'staff_reports' %}" class="btn-small btn-white">Detailed reports</a>
+    </div>
+    <p class="small muted ana-live" id="ana-live" role="status" style="flex:1 1 220px">Updated {{ data.updated }}</p>
+  </form>
+
+  <div class="card">
+    <p class="ana-summary" id="ana-summary" aria-live="polite"></p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card chart-card"><b>Requests over time</b><p class="small muted" id="ana-trend-sub" style="margin:2px 0 8px"></p><canvas id="ana-trend" height="220" aria-label="Line chart of requests over time"></canvas></div>
+    <div class="card chart-card"><b>Requests by type</b><p class="small muted" style="margin:2px 0 8px">Questions, complaints and appointments.</p><canvas id="ana-kinds" height="220" aria-label="Doughnut chart of requests by type"></canvas><p class="muted ana-empty hidden" id="ana-kinds-empty">No requests in this period.</p></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <b>Requests by practice area</b>
+      <p class="small muted" style="margin:2px 0 10px">Which legal problems people in Lucena have most.</p>
+      <div class="ana-bars" id="ana-areas"></div>
+    </div>
+    <div class="card">
+      <b>Requests by city / town (top 8)</b>
+      <p class="small muted" style="margin:2px 0 10px">Where to focus outreach.</p>
+      <div class="ana-bars" id="ana-cities"></div>
+    </div>
+  </div>
+</section>
+
+{{ data|json_script:"ana-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script src="{% static 'js/analytics.js' %}?v=1"></script>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}FAQ · Staff{% endblock %}
+{% block content %}
+{% include "core/_page_head.html" with title="FAQ" sub="Used by the support chat and its AI helper." %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="faqs" %}
+
+  <div class="row-between">
+    <span class="small muted">The chat uses only the first {{ chat_limit }} active FAQs, in order.{% if over_limit %} {{ over_limit }} active FAQ{{ over_limit|pluralize }} {{ over_limit|pluralize:"is,are" }} marked “Not in chat”: lower the order number or hide another one.{% endif %}</span>
+    <a href="{% url 'staff_faq_new' %}" class="btn">New FAQ</a>
+  </div>
+
+  <nav class="staff-tabs" aria-label="FAQ lists">
+    {% for key, label, n, qs in tabs %}<a href="?{{ qs }}" {% if tab == key %}class="is-on" aria-current="page"{% endif %}>{{ label }} ({{ n }})</a>{% endfor %}
+  </nav>
+
+  <form method="get" class="card staff-filters">
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <label class="small lbl" style="flex:2 1 240px">Search<input type="text" name="q" value="{{ q }}" placeholder="Words in the question, answer or keywords" class="input" maxlength="100"></label>
+    <label class="small lbl" style="flex:1 1 190px">Category
+      <select name="category" class="input"><option value="">All categories</option>{% for v, l in categories %}<option value="{{ v }}" {% if v == category %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+    <div class="row" style="flex:none"><button class="btn-small btn">Filter</button><a href="?tab={{ tab }}" class="btn-small btn-white">Clear</a></div>
+  </form>
+
+  <div class="card table-wrap" data-live="list">
+    <table class="table appt-table">
+      <tr><th>Question and answer</th><th>Category</th><th>Keywords</th><th>Order</th><th>Actions</th></tr>
+      {% for f in page %}
+        <tr>
+          <td class="sfaq-main"><b>{{ f.question }}</b><br><span class="small muted">{{ f.answer|truncatechars:120 }}</span></td>
+          <td class="small">{{ f.get_category_display }}</td>
+          <td class="small">{% if f.keyword_list %}<span class="sfaq-kw">{% for k in f.keyword_list %}<span>{{ k }}</span>{% endfor %}</span>{% else %}<span class="muted">None</span>{% endif %}{% if f.short_keywords %}<br><span class="badge badge-red">Too short: {{ f.short_keywords|join:", " }}</span>{% endif %}</td>
+          <td class="small" style="white-space:nowrap">{{ f.order }}{% if tab == "active" %}<br>{% if f.in_chat %}<span class="badge badge-green">In chat</span>{% else %}<span class="badge badge-yellow">Not in chat</span>{% endif %}{% endif %}</td>
+          <td class="appt-cell"><div class="appt-actions">
+            {% if not f.is_archived %}<a href="{% url 'staff_faq_edit' f.pk %}" class="btn-small btn-white">Edit</a>{% endif %}
+            {% if tab == "active" %}
+              <form method="post" action="{% url 'staff_faq_status' f.pk %}">{% csrf_token %}<input type="hidden" name="action" value="hide"><input type="hidden" name="back" value="{{ back }}"><button class="btn-small btn-white">Hide</button></form>
+            {% elif tab == "hidden" %}
+              <form method="post" action="{% url 'staff_faq_status' f.pk %}">{% csrf_token %}<input type="hidden" name="action" value="show"><input type="hidden" name="back" value="{{ back }}"><button class="btn-small btn">Show</button></form>
+            {% endif %}
+            {% if f.is_archived %}
+              <form method="post" action="{% url 'staff_faq_status' f.pk %}">{% csrf_token %}<input type="hidden" name="action" value="restore"><input type="hidden" name="back" value="{{ back }}"><button class="btn-small btn-white">Restore</button></form>
+            {% else %}
+              <form method="post" action="{% url 'staff_faq_status' f.pk %}" data-confirm="Archive this FAQ? The chat stops using it. You can restore it later.">{% csrf_token %}<input type="hidden" name="action" value="archive"><input type="hidden" name="back" value="{{ back }}"><button class="btn-small btn-white">Archive</button></form>
+            {% endif %}
+          </div></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="muted">{% if q or category %}No FAQs match. Try clearing the search.{% elif tab == "hidden" %}No hidden FAQs.{% elif tab == "archived" %}Nothing is archived.{% else %}No active FAQs. The chat shows no common questions.{% endif %}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% include "staff/_pager.html" %}
+</section>
+{% endblock %}
+
+{% block scripts %}{% include "staff/_dialog_js.html" %}{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}Messages · Staff{% endblock %}
+{% block content %}
+{% include "core/_page_head.html" with title="Messages" sub="Support chats from the website." %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="messages" %}
+
+  <nav class="staff-tabs" aria-label="Chat lists" data-live="tabs">
+    {% for key, label, n in tabs %}<a href="?tab={{ key }}" {% if tab == key %}class="is-on" aria-current="page"{% endif %}>{{ label }} ({{ n }})</a>{% endfor %}
+  </nav>
+
+  <form method="get" class="card staff-filters">
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <label class="small lbl" style="flex:2 1 240px">Search<input type="text" name="q" value="{{ q }}" placeholder="Citizen name, username or email" class="input"></label>
+    {% if tab != "ai" %}<label class="small lbl" style="flex:1 1 170px">Show
+      <select name="show" class="input">
+        <option value="">All chats</option>
+        <option value="mine" {% if show == "mine" %}selected{% endif %}>Mine</option>
+        <option value="none" {% if show == "none" %}selected{% endif %}>Nobody yet</option>
+        <option value="escalated" {% if show == "escalated" %}selected{% endif %}>Passed to Atty. Shine</option>
+      </select></label>{% endif %}
+    <div class="row" style="flex:none"><button class="btn-small btn">Filter</button><a href="?tab={{ tab }}" class="btn-small btn-white">Clear</a></div>
+  </form>
+
+  <div class="card table-wrap" data-live="list">
+    <table class="table appt-table">
+      <tr><th>Citizen</th><th>Last message</th><th>Status</th><th>Updated</th><th>Actions</th></tr>
+      {% for c in page %}
+        <tr>
+          <td><a href="{% url 'staff_message_detail' c.pk %}"><b>{{ c.user.get_full_name|default:c.user.username|default:"Guest" }}</b></a><br><span class="small muted">{{ c.user.email|default:"No account" }}</span></td>
+          <td class="small">{% if c.last_sender == "user" %}<span class="muted">Citizen:</span>{% elif c.last_sender == "staff" %}<span class="muted">Team:</span>{% else %}<span class="muted">AI helper:</span>{% endif %} {{ c.last_text|truncatechars:80 }}</td>
+          <td style="white-space:nowrap">
+            {% if c.is_closed %}<span class="badge badge-green">Resolved</span>
+            {% elif c.handed_to_staff and c.last_sender == "user" %}<span class="badge badge-yellow">Waiting for reply</span>
+            {% elif c.handed_to_staff %}<span class="badge badge-green">Answered</span>
+            {% else %}<span class="small muted">AI helper</span>{% endif %}
+            {% if c.escalated %}<br><span class="badge badge-red">Atty. Shine</span>{% endif %}
+            {% if c.assigned_to %}<br><span class="small muted">With {{ c.assigned_to.get_full_name|default:c.assigned_to.username }}</span>{% endif %}
+          </td>
+          <td class="small" style="white-space:nowrap">{{ c.updated_at|date:"M j, g:i A" }}<br><span class="muted">{{ c.updated_at|timesince }} ago</span></td>
+          <td class="appt-cell"><div class="appt-actions"><a href="{% url 'staff_message_detail' c.pk %}" class="btn-small {% if c.handed_to_staff and not c.is_closed %}btn{% else %}btn-white{% endif %}">{% if c.handed_to_staff and not c.is_closed %}Reply{% else %}Open{% endif %}</a></div></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="muted">{% if q or show %}No chats match. Try clearing the filters.{% elif tab == "needs" %}No one is waiting for a person right now.{% elif tab == "ai" %}No chats with the AI helper.{% else %}No resolved chats yet.{% endif %}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% include "staff/_pager.html" %}
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}ID verification · Staff{% endblock %}
+{% block content %}
+{% include "core/_page_head.html" with title="ID verification" %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="idchecks" %}
+
+  <nav class="staff-tabs" aria-label="ID lists">
+    {% for value, label, n in tabs %}<a href="?{% if value %}status={{ value }}{% endif %}" {% if value == status %}class="is-on" aria-current="page"{% endif %}>{{ label }} ({{ n }})</a>{% endfor %}
+  </nav>
+
+  <form method="get" class="card staff-filters">
+    {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+    <label class="small lbl sflt-full" style="flex:2 1 240px">Search<input type="text" name="q" value="{{ q }}" placeholder="Name, username or email" class="input"></label>
+    <div class="row" style="flex:none"><button class="btn-small btn">Filter</button><a href="{% url 'staff_id_checks' %}{% if status %}?status={{ status }}{% endif %}" class="btn-small btn-white">Clear</a></div>
+  </form>
+
+  <div class="card table-wrap" data-live="list">
+    <table class="table">
+      <tr><th>Citizen</th><th>ID</th><th>Sent</th><th>Result</th></tr>
+      {% for r in page %}
+        <tr>
+          <td><a href="{% url 'staff_id_check_detail' r.pk %}"><b>{{ r.user.get_full_name|default:r.user.username }}</b></a><br><span class="small muted">{{ r.user.email }}</span></td>
+          <td>{{ r.id_type }}<br><span class="small muted">{% if r.front and r.back %}Front + back photo{% elif r.front %}Front photo only{% elif r.back %}Back photo only{% else %}No photos{% endif %}</span></td>
+          <td class="small muted" style="white-space:nowrap">{{ r.submitted_at|date:"M j, Y" }}<br>{{ r.submitted_at|date:"g:i A" }}</td>
+          <td style="white-space:nowrap">{% if r.status == "pending" %}<span class="badge badge-yellow">Pending</span>{% elif r.status == "verified" %}<span class="badge badge-green">Verified</span>{% else %}<span class="badge badge-red">Rejected</span>{% endif %}{% if r.reviewed_at %}<br><span class="small muted">{% if r.reviewed_by %}by {{ r.reviewed_by.get_full_name|default:r.reviewed_by.username }}{% else %}Automatic{% endif %} · {{ r.reviewed_at|date:"M j" }}</span>{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="muted">{% if q or status %}No IDs match this search. Try clearing it.{% else %}No IDs have been submitted yet.{% endif %}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% include "staff/_pager.html" %}
+</section>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ area.name }}{% endblock %}
+{% block content %}
+<section class="tp">
+  <div class="tp-in">
+    <a class="tp-back" href="{% url 'home' %}">Back to home</a>
+    <div class="tp-tabs">
+      <div class="hp-grid hp-grid-6">
+        {% for a in practice_areas %}
+        <a class="hp-t{% if a.slug == area.slug %} on{% endif %}" href="{% url 'area_detail' a.slug %}"{% if a.slug == area.slug %} aria-current="page"{% endif %}>
+          <img class="i-off" src="{% static 'img/tiles/' %}{{ a.icon }}.png" alt="">
+          <img class="i-on" src="{% static 'img/tiles/' %}{{ a.icon }}-on.png" alt="">
+          <span class="tn">{{ a.name }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="tp-hero">
+      <span class="tp-circ" aria-hidden="true"></span>
+      <div class="tp-hp">
+        <img src="{% static 'img/tiles/' %}{{ area.icon }}.png" alt="">
+        <div><h3>{{ area.name }}</h3><p>{{ area.desc }}</p></div>
+      </div>
+    </div>
+    <div class="tp-card">
+      <div class="tp-area">{{ area.name }}</div>
+      <h2>Common cases</h2>
+      {% for c in cases %}
+      <article id="case-{{ forloop.counter0 }}" class="tp-case">
+        <h3>{{ c.label }}</h3>
+        <div class="tp-law">Law: {{ c.law }}</div>
+        <div class="tp-two">
+          <div>
+            <h4>What this law is for</h4><p class="tp-what">{{ c.what }}</p>
+            <h4 class="tp-h4b">Examples</h4>
+            <div class="tp-ex">{% for e in c.examples %}<div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ec1c6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>{{ e }}</div>{% endfor %}</div>
+          </div>
+          <div class="tp-rights"><h4>Your rights</h4><ul>{% for r in c.rights %}<li>{{ r }}</li>{% endfor %}</ul></div>
+        </div>
+        <h4 class="tp-h4c">What usually happens</h4>
+        <div class="tp-steps">{% for t in c.steps %}<div><span>{{ forloop.counter }}</span><div>{{ t }}</div></div>{% endfor %}</div>
+        {% if c.note %}<div class="tp-note"><b>Good to know:</b> {{ c.note }}</div>{% endif %}
+      </article>
+      {% endfor %}
+      <div class="tp-how">
+        <h4>How to ask about it</h4>
+        <ol><li>Tap <b>Ask a legal question</b> in the box below (sign in first).</li><li>The topic is already filled in. Write what happened, when, and who is involved.</li><li>Wait for the reply in Messages, usually within 1&ndash;2 working days. Staff will tell you which papers to bring.</li></ol>
+        <p>This page gives general information only. It is not legal advice for your case.</p>
+      </div>
+      <div class="tp-ask-box">
+        <div class="tp-ask-text">
+          <h2>Have a question about {{ area.name|lower }}?</h2>
+          <p>Tell Atty. Shine's office what happened. A reply comes to your Messages, usually within 1&ndash;2 working days. Free.</p>
+          <a href="{% url 'request_new' 'ask' %}?area={{ area.name|urlencode }}" class="b b-yellow">Ask a legal question</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

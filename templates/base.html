@@ -1,0 +1,226 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Atty. Shine – Ating Lucena{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&family=Nata+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=5">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=7">
+  <link rel="stylesheet" href="{% static 'css/unified.css' %}?v=4">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<div class="page-shell">
+
+<!-- ===== NAV BAR ===== -->
+{% block navbar %}<header class="nav2">
+  <div class="nav2-inner">
+    <a href="{% url 'home' %}" class="nav2-brand">
+      <img src="{% static 'img/logo-hd.png' %}" alt="Konsehal Atty. Sunshine Abcede">
+      <span>ATING LUCENA</span>
+    </a>
+    <button type="button" class="nav2-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav2-menu"
+            onclick="var m=document.getElementById('nav2-menu');var o=m.classList.toggle('open');this.setAttribute('aria-expanded',o);">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav2-menu" id="nav2-menu">
+      <nav class="nav2-links" aria-label="Main">
+        <a href="{% url 'home' %}" class="{% if url_name == 'home' %}on{% endif %}">Home</a>
+        <details class="dd">
+          <summary class="{% if url_name == 'about' or url_name == 'announcements' or url_name == 'area_detail' %}on{% endif %}">About <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></summary>
+          <div class="dd-panel dd-menu">
+            <a href="{% url 'about' %}">About Atty. Shine</a>
+            <a href="{% url 'area_detail' practice_areas.0.slug %}">Legal topics</a>
+            <a href="{% url 'announcements' %}">Announcements</a>
+          </div>
+        </details>
+        {% if user.is_authenticated and not user.is_staff %}
+        <details class="dd">
+          <summary class="{% if url_name == 'request_new' or url_name == 'id_submit' %}on{% endif %}">Services <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="dd-panel dd-menu">
+            <a href="{% url 'request_new' 'ask' %}">Ask a legal question</a>
+            <a href="{% url 'request_new' 'complain' %}">File a complaint</a>
+            <a href="{% url 'request_new' 'book' %}">Book a consultation</a>
+          </div>
+        </details>
+        {% endif %}
+        <a href="{% url 'contact' %}" class="{% if url_name == 'contact' %}on{% endif %}">Contact Us</a>
+      </nav>
+      <div class="nav2-right">
+        {% if user.is_authenticated %}
+          <details class="dd">
+            <summary class="nav2-bell" aria-label="Notifications{% if unread_count %}, {{ unread_count }} unread{% endif %}">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+              <span data-live="bell-dot" style="display:contents">{% if unread_count %}<span class="dot" aria-hidden="true"></span>{% endif %}</span>
+            </summary>
+            <div class="dd-panel dd-right dd-notif">
+              <div class="dd-title"><b>Notifications</b><span class="dd-title-links" data-live="bell-links"><a href="{% url 'notifications' %}">See all</a>{% if unread_count %}<form method="post" action="{% url 'notifications_read_all' %}">{% csrf_token %}<button type="submit">Mark all as read</button></form>{% endif %}</span></div>
+              <div class="dd-list" data-live="bell-list">
+                {% for n in recent_notifications %}
+                  <a href="{% url 'open_notification' n.pk %}" class="dd-note"><span class="{% if not n.is_read %}unread{% endif %}">{{ n.text }}</span><small>{{ n.created_at|date:"M j, g:i A" }}</small></a>
+                {% empty %}
+                  <span class="dd-empty">No notifications yet.</span>
+                {% endfor %}
+              </div>
+            </div>
+          </details>
+          <details class="dd">
+            <summary class="nav2-avatar" aria-label="My account">{{ initials }}</summary>
+            <div class="dd-panel dd-right dd-acct">
+              <a href="{% url 'profile' %}" class="dd-who" title="View my profile"><span class="av">{{ initials }}</span><span><b>{{ user.get_full_name|default:user.username }}</b><small>{{ user.email }}</small></span></a>
+              <div class="dd-list">
+                {% if user.is_staff %}<a href="{% url 'staff_dashboard' %}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Staff dashboard</a>{% endif %}
+                <a href="{% url 'my_requests' %}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v3H8zM6 5h2M16 5h2M6 5v16h12V5M9 12h6M9 16h4"/></svg>My requests</a>
+                <a href="{% url 'messages_inbox' %}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Messages{% if unread_threads %}<span class="cnt">{{ unread_threads }}</span>{% endif %}</a>
+                <a href="{% url 'appointments' %}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/></svg>Appointments</a>
+              </div>
+              <div class="dd-group" style="margin-top:8px">
+                <a href="{% url 'account_settings' %}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4"/></svg>Settings</a>
+              </div>
+              <form method="post" action="{% url 'logout' %}" class="dd-out">{% csrf_token %}<button type="submit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>Log out</button></form>
+            </div>
+          </details>
+        {% else %}
+          <a href="{% url 'login' %}" class="tl {% if url_name == 'login' %}on{% endif %}">Sign In</a>
+          <a href="{% url 'register' %}" class="nav2-signup">Sign Up</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</header>{% endblock %}
+
+{% block messages %}
+{% if messages %}
+  <div class="flash2-wrap" role="status">
+    {% for message in messages %}<div class="flash2 {{ message.tags }}">{{ message }}</div>{% endfor %}
+  </div>
+{% endif %}
+{% endblock %}
+
+<main>
+  {% block content %}{% endblock %}
+</main>
+<script>
+  /* Show the green/red notice right under the button that was pressed.
+     Before a POST form is sent we remember which form/button it was; after the page reloads we find it again. */
+  (function () {
+    var KEY = 'flashAt';
+    function store(v) { try { v ? sessionStorage.setItem(KEY, JSON.stringify(v)) : sessionStorage.removeItem(KEY); } catch (e) {} }
+    function load() { try { return JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+
+    document.addEventListener('submit', function (e) {
+      var f = e.target;
+      if ((f.getAttribute('method') || '').toLowerCase() !== 'post') return;
+      var b = e.submitter;
+      store({ action: new URL(f.action, location.href).pathname, page: location.pathname, name: b && b.name || '', value: b && b.value || '', text: b && b.textContent.trim() || '', t: Date.now() });
+    }, true);
+
+    var w = document.querySelector('.flash2-wrap');
+    var at = load(); store(null);
+    if (!w) return;
+
+    function visible(el) { return el && el.getClientRects().length > 0; }
+    function findButton() {
+      if (!at || Date.now() - at.t > 60000) return null;
+      var forms = [].filter.call(document.querySelectorAll('form'), function (f) {
+        return (f.getAttribute('method') || '').toLowerCase() === 'post' && new URL(f.action, location.href).pathname === at.action && !f.closest('.staff-foot, header');
+      });
+      var all = [];
+      forms.forEach(function (f) { [].forEach.call(f.elements, function (el) { if (el.type === 'submit') all.push(el); }); });  // includes buttons linked with form="..."
+      var same = function (b) { return (b.name || '') === at.name && (b.value || '') === at.value; };
+      var hit = all.filter(function (b) { return same(b) && b.textContent.trim() === at.text; })[0] || all.filter(same)[0];
+      if (hit) return hit;
+      return forms.length ? (forms[0].querySelector('button, input[type=submit]') || forms[0]) : null;
+    }
+
+    var b = findButton(), spot = null;
+    if (b) {
+      var dlg = b.closest('dialog');
+      if (dlg && !dlg.open) b = dlg.id && document.querySelector('[data-dialog="' + dlg.id + '"]');  // form was in a popup: use the button that opens it
+    }
+    if (visible(b)) {
+      var f = b.form && b.form.contains(b) ? b.form : null;
+      spot = f && b.parentElement !== f ? b.parentElement : (f || b);
+      // a row of side-by-side buttons: put the notice under the whole row (at most 2 levels up)
+      for (var n = 0; n < 2 && spot.parentElement && spot.parentElement.tagName !== 'MAIN'; n++) {
+        var cs = getComputedStyle(spot.parentElement);
+        if (!/flex/.test(cs.display) || cs.flexDirection !== 'row') break;
+        spot = spot.parentElement;
+      }
+      if (spot.tagName === 'TD' || spot.tagName === 'TR') spot = spot.closest('td') || spot;
+    }
+
+    w.classList.add('inline');
+    if (spot && spot.tagName === 'TD') { spot.appendChild(w); }
+    else if (spot) { spot.parentNode.insertBefore(w, spot.nextSibling); }
+    else {
+      // nothing to point at (e.g. the item moved away): top of the page content
+      var body = document.querySelector('main .page-body');
+      if (body) { var side = body.querySelector(':scope > .staff-side'); body.insertBefore(w, side ? side.nextSibling : body.firstChild); }
+      else {
+        var t = document.querySelector('main .qw-card, main .bk-card, main .card, main form');
+        if (t && !t.contains(w)) t.parentNode.insertBefore(w, t); else w.classList.remove('inline');
+      }
+    }
+    w.classList.add('flash-near');
+    var r = w.getBoundingClientRect();
+    if (spot && (r.top < 0 || r.bottom > innerHeight)) w.scrollIntoView({ block: 'center' });
+  })();
+</script>
+
+{% block footer %}
+<!-- ===== FOOTER ===== -->
+<footer class="foot2">
+  <svg class="foot2-hills" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120 C 160 60, 300 70, 420 110 C 560 150, 700 40, 860 60 C 1020 80, 1120 20, 1260 50 C 1350 70, 1400 60, 1440 70 L1440 260 L0 260 Z" fill="#e3d9ea"/><path d="M0 170 C 140 120, 260 150, 400 140 C 560 128, 640 90, 800 110 C 960 130, 1100 100, 1240 120 C 1340 134, 1400 120, 1440 125 L1440 260 L0 260 Z" fill="#b9a6c8"/><path d="M0 215 C 200 190, 360 205, 560 196 C 760 186, 900 200, 1100 192 C 1260 186, 1380 196, 1440 192 L1440 260 L0 260 Z" fill="#2b0a3d"/></svg>
+  <div class="foot2-main">
+    <div class="foot2-grid">
+      <div>
+        <img src="{% static 'img/logo-hd.png' %}" alt="Konsehal Atty. Sunshine Abcede">
+        <div class="motto">Sa Ating Lucena, <i>Kasama Ka</i></div>
+        <p>Free legal help from the office of Atty. Sunshine Abcede-Llaga, Lucena City Councilor.</p>
+      </div>
+      <div class="foot2-col">
+        <h4>EXPLORE</h4>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'about' %}">About Atty. Shine</a>
+        <a href="{% url 'announcements' %}">Announcements</a>
+        <a href="{% url 'contact' %}">Contact us</a>
+        <a href="{% url 'my_requests' %}">Track my request</a>
+      </div>
+      <div class="foot2-col">
+        <h4>GET HELP</h4>
+        <a href="{% url 'request_new' 'ask' %}">Ask a legal question</a>
+        <a href="{% url 'request_new' 'complain' %}">File a complaint</a>
+        <a href="{% url 'request_new' 'book' %}">Book a consultation</a>
+      </div>
+      <div class="foot2-col">
+        <h4>VISIT OR CALL</h4>
+        <span>Sangguniang Panlungsod, Lucena City Government Complex, Brgy. Mayao Kanluran</span>
+        <span>{{ office.phone }}</span>
+        <span>{{ office.email }}</span>
+        <span>Mon – Fri, 9:00 AM – 5:00 PM</span>
+      </div>
+    </div>
+    <div class="foot2-bottom">
+      <span>© 2026 {{ office.name }}, Lucena City</span>
+      <span>Your information is protected under the Data Privacy Act (RA 10173). Emergency? Call 911.</span>
+    </div>
+  </div>
+</footer>
+{% endblock %}
+
+</div>
+{% block chat %}{% include "core/_support_chat.html" %}{% endblock %}
+
+<script>
+  // Only one dropdown open at a time; click anywhere else to close
+  document.addEventListener('click', function (e) {
+    document.querySelectorAll('details.dd[open]').forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute('open'); });
+  });
+</script>
+{% block scripts %}{% endblock %}
+<script src="{% static 'js/live-refresh.js' %}?v=4" defer></script>
+</body>
+</html>

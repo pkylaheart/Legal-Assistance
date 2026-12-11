@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Book a consultation{% endblock %}
+{% block content %}
+<section class="qw-page"><div class="qw-wrap">
+<a href="{% url 'appointments' %}" class="qw-home">Back to my appointments</a>
+<h1 class="qw-h1">Book a consultation</h1>
+<p class="qw-lead">Pick a day and time. Staff confirm it within 1–2 working days.</p>
+
+{% if id_status != "verified" %}
+{# ---------------- ID gate (prototype idGate) ---------------- #}
+<div class="qw-card bk-card">
+  {% if id_status == "pending" %}
+    <div class="bk-idwait" data-live="idgate" data-live-reload>
+      <span class="bk-idwait-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#9a6b00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+      <h2 class="bk-h2">We're checking your ID</h2>
+      <p class="bk-p">Staff usually check it within 1 working day. This page updates by itself and we'll message you the moment it's approved, then you can book right away.</p>
+    </div>
+  {% else %}
+    <form method="post" action="{% url 'id_submit' %}" enctype="multipart/form-data" id="idf" novalidate>
+      {% csrf_token %}
+      <h2 class="bk-h2">Verify your ID first</h2>
+      <p class="bk-p">To keep the schedule fair and stop fake bookings, we check a valid ID once before your first appointment.</p>
+      {% if id_status == "rejected" %}<div class="bk-rej">{% if id_reject_reason %}Your ID was not approved: {{ id_reject_reason }} Please send a new one.{% else %}Your last ID photo couldn't be read. Please try again in good light.{% endif %}</div>{% endif %}
+
+      <label class="lbl" for="idt">Type of ID</label>
+      <select id="idt" name="id_type" class="in">
+        <option value="">Choose your ID</option>
+        {% for t in id_types %}<option value="{{ t }}" {% if t == id_picked %}selected{% endif %}>{{ t }}</option>{% endfor %}
+      </select>
+      <div class="bk-err" id="idt-err">{% for e in id_form.id_type.errors %}{{ e }}{% endfor %}</div>
+
+      <input type="hidden" name="id_how" id="id-how" value="{{ id_how|default:'scan' }}">
+      <div class="bk-tabs">
+        <button type="button" class="bk-tab" data-how="scan">Scan with phone camera (safest)</button>
+        <button type="button" class="bk-tab" data-how="upload">Upload photos</button>
+      </div>
+      <p class="small muted" id="how-scan">On a phone, tap <b>Scan</b> and your camera opens. Take a clear, flat photo of each side in good light.</p>
+      <p class="small muted" id="how-upload" hidden>Clear photos only, no screenshots. Uploads are checked more carefully, so it may take longer.</p>
+
+      <div class="bk-shots">
+        {% for side, label in id_sides %}
+        <div class="bk-shot" data-side="{{ side }}">
+          <span class="bk-shot-l"><svg class="bk-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e7a46" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{{ label }}<em class="bk-fname"></em></span>
+          <input type="file" name="id_{{ side }}" id="id-{{ side }}" accept=".jpg,.jpeg,.png,.webp,.pdf,image/*" hidden>
+          <button type="button" class="btn btn-sm bk-shot-btn">Scan</button>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="bk-err" id="shots-err">{% for e in id_form.id_front.errors %}{{ e }} {% endfor %}{% for e in id_form.id_back.errors %}{{ e }} {% endfor %}</div>
+      <div class="bk-send"><button type="submit" class="btn btn-dark bk-next">Send for checking</button></div>
+      <p class="small muted">Your ID is only used to confirm who you are (Data Privacy Act, RA 10173).</p>
+    </form>
+    <script src="{% static 'js/id-check.js' %}?v=7" defer></script>
+  {% endif %}
+</div>
+
+{% else %}
+{# ---------------- The 4 steps (prototype bookFree) ---------------- #}
+<div class="qw-card bk-card">
+  {% if moving_label %}
+  <div class="bk-note"><b>{{ moving_label }}</b><a href="{% url 'request_new' 'book' %}" class="bk-cancel">Cancel</a></div>
+  {% endif %}
+  <div class="qw-head">
+  <div class="bk-bar" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  <div class="bk-stepno" id="bk-stepno">Step 1 of 4</div>
+  <h2 class="bk-title" id="bk-title"></h2>
+  <p class="bk-sub" id="bk-sub"></p>
+  </div>
+
+  <form method="post" id="bkf" novalidate>
+    {% csrf_token %}
+    {% if moving %}<input type="hidden" name="move" value="{{ moving.pk }}">{% elif wants_new %}<input type="hidden" name="new" value="1">{% endif %}
+    <input type="hidden" name="appointment_date" id="f-date" value="{{ initial.date }}">
+    <input type="hidden" name="appointment_time" id="f-time" value="{{ initial.time }}">
+    <input type="hidden" name="mode" id="f-mode" value="{{ initial.mode }}">
+
+    <div class="bk-body">
+      <div class="bk-panel" data-step="0">
+        <div class="bk-monthbar">
+          <button type="button" class="btn btn-sm bk-mbtn" id="bk-prev" aria-label="Previous month">Prev</button>
+          <b id="bk-month"></b>
+          <button type="button" class="btn btn-sm bk-mbtn" id="bk-next" aria-label="Next month">Next</button>
+        </div>
+        <div class="bk-dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+        <div class="bk-days" id="bk-days"></div>
+        <div class="bk-err" data-err="bDay">{% for e in form.appointment_date.errors %}{{ e }}{% endfor %}</div>
+        <p class="small muted bk-pnote">Mon – Fri only. Closed on weekends and holidays. Days with a pink ring already have one of your appointments.</p>
+      </div>
+
+      <div class="bk-panel" data-step="1" hidden>
+        <div class="bk-daylabel" id="bk-daylabel"></div>
+        <div class="bk-slots" id="bk-slots"></div>
+        <div class="bk-err" data-err="bTime">{% for e in form.appointment_time.errors %}{{ e }}{% endfor %}</div>
+        <p class="small muted bk-pnote">Only open times are shown. Each meeting is about 1 hour.</p>
+      </div>
+
+      <div class="bk-panel" data-step="2" hidden>
+        <div class="bk-modes">
+          <button type="button" class="bk-mode" data-mode="In person">
+            <span class="bk-mode-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-6h6v6"/></svg></span>
+            <span><b>Face to face</b><span>At her office in Lucena City Hall</span></span>
+          </button>
+          <button type="button" class="bk-mode" data-mode="Online (video call)">
+            <span class="bk-mode-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h12v10H3zM15 10l6-3v10l-6-3"/></svg></span>
+            <span><b>Online</b><span>Video call, link sent in Messages</span></span>
+          </button>
+        </div>
+        <div class="bk-err" data-err="bMode">{% for e in form.mode.errors %}{{ e }}{% endfor %}</div>
+      </div>
+
+      <div class="bk-panel" data-step="3" hidden>
+        <label class="lbl" for="bc">What is your concern?</label>
+        <textarea id="bc" name="details" class="in" rows="4" maxlength="2000" placeholder="Example: I want to understand my land title.">{% if form.is_bound %}{{ form.details.value|default:"" }}{% elif moving %}{{ moving.details }}{% endif %}</textarea>
+        <div class="bk-err" data-err="bc">{% for e in form.details.errors %}{{ e }}{% endfor %}</div>
+        <div class="bk-sum">
+          <div><div class="small muted">Day</div><b id="sum-day"></b></div>
+          <div><div class="small muted">Time (1 hour)</div><b id="sum-time"></b></div>
+          <div><div class="small muted">Meeting</div><b id="sum-mode"></b></div>
+        </div>
+        <div class="bk-bring">
+          <span class="bk-bring-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fdcf08" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h4M14.5 13.5h3"/></svg></span>
+          <div><b id="bring-title"></b><span id="bring-text"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bk-loose"><p id="bk-loose">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</p></div>
+    <div class="bk-foot">
+      <button type="button" class="bk-back" id="bk-b">Back</button>
+      <span id="bk-spacer"></span>
+      <button type="button" class="btn btn-dark bk-next" id="bk-n">Next</button>
+      <button type="submit" class="btn btn-dark bk-next" id="bk-send" hidden>Request appointment</button>
+    </div>
+  </form>
+</div>
+<div data-live="bkcal" hidden>{{ calendar|json_script:"bk-cal" }}</div>
+{{ initial|json_script:"bk-init" }}
+<script>window.BK_MOVING = {{ moving|yesno:"true,false" }};</script>
+<script src="{% static 'js/booking-wizard.js' %}?v=7" defer></script>
+{% endif %}
+</div></section>
+{% endblock %}

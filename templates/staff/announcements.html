@@ -1,0 +1,57 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}Announcements · Staff{% endblock %}
+{% block content %}
+{% include "core/_page_head.html" with title="Announcements" sub="Shown on the public Announcements page." %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="announcements" %}
+
+  <div class="row-between">
+    <span class="small muted">Citizens see published announcements whose date has come, newest first.</span>
+    <a href="{% url 'staff_announcement_new' %}" class="btn">New announcement</a>
+  </div>
+
+  <nav class="staff-tabs" aria-label="Announcement lists">
+    {% for key, label, n, qs in tabs %}<a href="?{{ qs }}" {% if tab == key %}class="is-on" aria-current="page"{% endif %}>{{ label }} ({{ n }})</a>{% endfor %}
+  </nav>
+
+  <form method="get" class="card staff-filters">
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <label class="small lbl" style="flex:2 1 240px">Search<input type="text" name="q" value="{{ q }}" placeholder="Words in the title or text" class="input" maxlength="100"></label>
+    <label class="small lbl" style="flex:1 1 170px">Type
+      <select name="type" class="input"><option value="">All types</option>{% for v, l in types %}<option value="{{ v }}" {% if v == kind %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+    <div class="row" style="flex:none"><button class="btn-small btn">Filter</button><a href="?tab={{ tab }}" class="btn-small btn-white">Clear</a></div>
+  </form>
+
+  <div class="card table-wrap" data-live="list">
+    <table class="table appt-table">
+      <tr><th>Announcement</th><th>Date</th><th>Status</th><th>Last edited</th><th>Actions</th></tr>
+      {% for a in page %}
+        <tr>
+          <td class="sann-main"><b>{{ a.title }}</b><br><span class="small muted">{{ a.type }} · {{ a.summary|truncatechars:110 }}</span></td>
+          <td class="small" style="white-space:nowrap">{{ a.published_on|date:"M j, Y" }}{% if a.is_scheduled %}<br><span class="muted">in {{ a.published_on|timeuntil:today }}</span>{% endif %}</td>
+          <td style="white-space:nowrap">{% if a.status == "published" %}{% if a.is_scheduled %}<span class="badge badge-yellow">Scheduled</span>{% else %}<span class="badge badge-green">Live</span><br><a href="{% url 'announcements' %}" class="small" target="_blank" rel="noopener">View on site</a>{% endif %}{% elif a.status == "draft" %}<span class="badge badge-grey">Draft</span>{% else %}<span class="badge badge-grey">Archived</span>{% endif %}</td>
+          <td class="small" style="white-space:nowrap">{% if a.updated_by %}{{ a.updated_by.get_full_name|default:a.updated_by.username }}{% else %}System{% endif %}<br><span class="muted">{{ a.updated_at|date:"M j, Y g:i A" }}</span></td>
+          <td class="appt-cell"><div class="appt-actions">
+            {% if a.status != "archived" %}<a href="{% url 'staff_announcement_edit' a.pk %}" class="btn-small btn-white">Edit</a>{% endif %}
+            {% if a.status == "draft" %}
+              <form method="post" action="{% url 'staff_announcement_status' a.pk %}" data-confirm="Publish &quot;{{ a.title|truncatechars:60 }}&quot;? {% if a.published_on > today %}It goes live on {{ a.published_on|date:'M j' }}.{% else %}Citizens will see it right away.{% endif %}">{% csrf_token %}<input type="hidden" name="action" value="publish"><input type="hidden" name="back" value="{{ back }}"><button class="btn-small btn">Publish</button></form>
+            {% elif a.status == "published" %}
+              <form method="post" action="{% url 'staff_announcement_status' a.pk %}" data-confirm="Unpublish this announcement? It goes back to Drafts and citizens stop seeing it.">{% csrf_token %}<input type="hidden" name="action" value="unpublish"><input type="hidden" name="back" value="{{ back }}"><button class="btn-small btn-white">Unpublish</button></form>
+            {% endif %}
+            {% if a.status == "archived" %}
+              <form method="post" action="{% url 'staff_announcement_status' a.pk %}">{% csrf_token %}<input type="hidden" name="action" value="restore"><input type="hidden" name="back" value="{{ back }}"><button class="btn-small btn-white">Restore</button></form>
+            {% else %}
+              <form method="post" action="{% url 'staff_announcement_status' a.pk %}" data-confirm="Archive this announcement? It is hidden from citizens. You can restore it later.">{% csrf_token %}<input type="hidden" name="action" value="archive"><input type="hidden" name="back" value="{{ back }}"><button class="btn-small btn-white">Archive</button></form>
+            {% endif %}
+          </div></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="muted">{% if q or kind %}No announcements match. Try clearing the search.{% elif tab == "draft" %}No drafts. Use "New announcement" to write one.{% elif tab == "archived" %}Nothing is archived.{% else %}Nothing is published yet.{% endif %}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% include "staff/_pager.html" %}
+</section>
+{% endblock %}
+
+{% block scripts %}{% include "staff/_dialog_js.html" %}{% endblock %}

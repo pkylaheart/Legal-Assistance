@@ -1,0 +1,14 @@
+<table class="table appt-table">
+  <tr><th>When</th><th>Citizen</th><th>Concern</th><th>Status</th><th>Actions</th></tr>
+  {% for a in rows %}
+    <tr>
+      <td style="white-space:nowrap"><b>{{ a.appointment_date|date:"D, M j" }}</b><br><span class="small">{{ a.appointment_time }}</span><br><span class="small muted">{{ a.mode }}</span></td>
+      <td><b>{{ a.user.get_full_name|default:a.user.username }}</b><br><span class="small muted">{{ a.user.email }}{% if a.user.profile.phone %}<br>{{ a.user.profile.phone }}{% endif %}</span></td>
+      <td><a href="{% url 'staff_request_detail' a.pk %}">{{ a.details|truncatechars:60 }}</a></td>
+      <td style="white-space:nowrap"><span class="badge {{ a.badge }}">{{ a.status }}</span>{% if a.problem %}<br><span class="small" style="color:#7a1c1c">Closed: {{ a.problem }}</span>{% endif %}</td>
+      <td class="appt-cell">{% include "staff/_appt_actions.html" with a=a mode=mode %}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5" class="muted">{{ empty }}</td></tr>
+  {% endfor %}
+</table>

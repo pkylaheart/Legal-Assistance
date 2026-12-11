@@ -1,0 +1,98 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}{{ req.reference }} · Staff{% endblock %}
+{% block content %}
+{% include "core/_page_head.html" with eyebrow="Requests" title=req.title %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="requests" %}
+
+  <div class="chat-layout">
+    <div class="chat-side stack">
+      <div class="card stack" style="gap:8px">
+        <span class="small muted">{{ req.get_kind_display }} · {{ req.reference }}</span>
+        <span class="badge {{ req.badge }}" style="align-self:flex-start">{{ req.status }}</span>
+        <form method="post" class="row" data-confirm-status>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="status">
+          <label for="id_status" class="label" style="width:100%;margin:0">Change status</label>
+          {{ status_form.status }}
+          <button type="submit" class="btn btn-small">Update</button>
+        </form>
+        <span class="hint">The citizen gets a notification when you change the status.{% if req.kind == "book" %} Choose <b>Scheduled</b> to confirm the appointment.{% endif %}</span>
+      </div>
+
+      <div class="card stack" style="gap:8px">
+        <b>Handled by</b>
+        <form method="post" class="row">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="assign">
+          <label for="id_staff" class="label" style="width:100%;margin:0">Assigned staff member</label>
+          {{ assign_form.staff }}
+          <button type="submit" class="btn btn-small">Save</button>
+        </form>
+        <span class="hint">{% if req.assigned_to %}Now handled by {{ req.assigned_to.get_full_name|default:req.assigned_to.username }}.{% else %}Nobody is handling this request yet.{% endif %}</span>
+      </div>
+
+      {% if req.is_open %}
+      <div class="card stack" style="gap:8px">
+        <b>Ask for more information</b>
+        <form method="post" class="stack" style="gap:8px" data-confirm="Send this request for more information to the citizen? The status will change to Need more info.">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="more_info">
+          {{ more_info_form.text }}
+          <button type="submit" class="btn btn-small" style="align-self:flex-start">Send request</button>
+        </form>
+        <span class="hint">The citizen sees your message in the chat and gets a notification.</span>
+      </div>
+      {% endif %}
+
+      <div class="card stack" style="gap:6px">
+        <b>Citizen</b>
+        <span>{{ req.user.get_full_name|default:req.user.username }}</span>
+        <span class="small muted">{{ req.user.email }} · {{ citizen_profile.phone }}<br>{{ citizen_profile.city }}</span>
+      </div>
+
+      <div class="card stack" style="gap:6px" data-live="details">
+        <b>Details</b>
+        <span class="small">Practice area: {{ req.practice_area }}</span>
+        {% if req.kind == "book" %}
+          <span class="small">Schedule: <b>{{ req.appointment_date|date:"l, M j, Y" }} at {{ req.appointment_time }}</b> ({{ req.mode }})</span>
+        {% endif %}
+        {% if req.kind == "complain" %}
+          <span class="small">Against: <b>{{ req.against }}</b></span>
+          <span class="small">When / where: {{ req.incident_date|date:"M j, Y" }} · {{ req.incident_place }}</span>
+          <span class="small">Wants: {{ req.outcome_wanted }}</span>
+        {% endif %}
+        {% for file in req.attachments.all %}<a class="small" href="{% url 'attachment_file' file.pk %}" target="_blank" rel="noopener">View {{ file.get_kind_display|lower }}</a>{% endfor %}
+        <span class="small muted">Sent {{ req.created_at|date:"M j, Y g:i A" }}</span>
+      </div>
+
+      <div class="card stack" style="gap:6px" data-live="history">
+        <b>Request history</b>
+        {% for h in history %}
+          <span class="small"><b>{{ h.old_status|default:"New" }} → {{ h.new_status }}</b><br>
+            <span class="muted">{{ h.created_at|date:"M j, Y g:i A" }} · {{ h.changed_by.get_full_name|default:h.changed_by.username|default:"System" }}{% if h.note %} · {{ h.note }}{% endif %}</span></span>
+        {% empty %}<span class="small muted">No status changes yet.</span>{% endfor %}
+      </div>
+    </div>
+
+    {% include "core/_chat.html" with me_role="staffside" %}
+  </div>
+  <p class="small muted">You are replying as <b>{% if my_role == "attorney" %}Atty. Shine (Attorney){% else %}Legal Assistance Team (Staff){% endif %}</b>. Only the attorney should give actual legal advice.</p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Ask before important actions (declining, closing, cancelling, or asking the citizen for more information)
+  var risky = ['Declined', 'Closed', 'Cancelled', 'Referred to another office'];
+  document.querySelectorAll('form[data-confirm]').forEach(function (f) {
+    f.addEventListener('submit', function (e) { if (!window.confirm(f.dataset.confirm)) e.preventDefault(); });
+  });
+  document.querySelectorAll('form[data-confirm-status]').forEach(function (f) {
+    f.addEventListener('submit', function (e) {
+      var v = f.querySelector('select').value;
+      if (risky.indexOf(v) !== -1 && !window.confirm('Change the status to "' + v + '"? The citizen will be notified.')) e.preventDefault();
+    });
+  });
+</script>
+{% endblock %}

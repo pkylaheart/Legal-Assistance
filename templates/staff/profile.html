@@ -1,0 +1,41 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}My profile · Staff{% endblock %}
+{% block content %}
+{% include "core/_page_head.html" with title="My profile" %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="profile" %}
+
+  <nav class="staff-tabs" aria-label="Profile sections">
+    {% for key, label in tabs %}<a href="?tab={{ key }}" {% if tab == key %}class="is-on" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+
+  <div class="card spro-form">
+    {% if tab == "details" %}
+      <div class="spro-role"><span class="badge badge-yellow">{{ role_label }}</span><span class="small muted">Username: <b>{{ user.username }}</b> · The role and username cannot be changed here.</span></div>
+      <form method="post" novalidate>
+        {% csrf_token %}<input type="hidden" name="section" value="details">
+        {% for err in details.non_field_errors %}<div class="flash2 error">{{ err }}</div>{% endfor %}
+        {% include "core/_field.html" with field=details.full_name %}
+        {% include "core/_field.html" with field=details.email hint="You use your email to sign in. Changing it means it needs to be verified again." %}
+        {% include "core/_field.html" with field=details.phone hint="Optional. Like 09171234567." %}
+        <div class="row"><button class="btn">Save details</button></div>
+      </form>
+    {% elif tab == "notifications" %}
+      <form method="post" novalidate>
+        {% csrf_token %}<input type="hidden" name="section" value="notifications">
+        {% for field in notify %}{% include "core/_field.html" with field=field %}{% endfor %}
+        <div class="row"><button class="btn">Save notifications</button></div>
+      </form>
+    {% else %}
+      <form method="post" novalidate>
+        {% csrf_token %}<input type="hidden" name="section" value="password">
+        {% for err in password.non_field_errors %}<div class="flash2 error">{{ err }}</div>{% endfor %}
+        {% include "core/_field.html" with field=password.old_password %}
+        {% include "core/_field.html" with field=password.new_password1 %}
+        {% include "core/_field.html" with field=password.new_password2 %}
+        <div class="row"><button class="btn">Change password</button></div>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

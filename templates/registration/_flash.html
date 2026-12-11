@@ -1,0 +1,5 @@
+{% if messages %}
+  <div class="auth-flash" role="status">
+    {% for message in messages %}<div class="flash2 {{ message.tags }}">{{ message }}</div>{% endfor %}
+  </div>
+{% endif %}

@@ -1,0 +1,34 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}Move appointment · Staff{% endblock %}
+{% block content %}
+{% include "core/_page_head.html" with eyebrow="Appointments" title="Move an appointment" sub="The citizen is told about the new time right away." %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="appts" %}
+  {% include "staff/_appt_tabs.html" %}
+  <div class="grid-2">
+    <form method="post" class="card stack">
+      {% csrf_token %}{% if back %}<input type="hidden" name="back" value="requests">{% endif %}
+      <div>
+        <b>{{ appt.reference }} · {{ appt.user.get_full_name|default:appt.user.username }}</b><br>
+        <span class="small muted">Now: {% if appt.appointment_date %}{{ appt.appointment_date|date:"l, M j, Y" }} at {{ appt.appointment_time }}{% else %}no time set{% endif %} · <span class="badge {{ appt.badge }}">{{ appt.status }}</span></span>
+      </div>
+      {% for err in form.non_field_errors %}<div class="flash2 error">{{ err }}</div>{% endfor %}
+      <label class="small lbl">New day {{ form.date }}{% for e in form.date.errors %}<span class="small" style="color:#b00020">{{ e }}</span>{% endfor %}</label>
+      <label class="small lbl">New time {{ form.time }}{% for e in form.time.errors %}<span class="small" style="color:#b00020">{{ e }}</span>{% endfor %}</label>
+      <label class="small lbl">{{ form.note.label }} {{ form.note }}</label>
+      <p class="hint">Weekends, holidays, closed days, blocked times and times another citizen already has are refused.{% if appt.status != "Scheduled" %} The appointment stays "{{ appt.status }}" until you confirm it.{% endif %}</p>
+      <div class="row">
+        <button class="btn">Move appointment</button>
+        <a href="{% if back %}{% url 'staff_appointment_requests' %}{% else %}{% url 'staff_appointments' %}{% endif %}" class="btn btn-white">Back</a>
+      </div>
+    </form>
+    <div class="card stack" style="gap:6px">
+      <b>History</b>
+      {% for h in history %}
+        <span class="small"><b>{{ h.old_status|default:"New" }}{% if h.old_status != h.new_status %} → {{ h.new_status }}{% else %} (time change){% endif %}</b><br>
+          <span class="muted">{{ h.created_at|date:"M j, Y g:i A" }} · {{ h.changed_by.get_full_name|default:h.changed_by.username|default:"System" }}{% if h.note %} · {{ h.note }}{% endif %}</span></span>
+      {% empty %}<span class="small muted">No changes yet.</span>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

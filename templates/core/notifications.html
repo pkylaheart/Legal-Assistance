@@ -1,0 +1,16 @@
+{% extends "core/portal.html" %}
+{% block title %}Notifications{% endblock %}
+{% block portal %}
+<h1 class="ph">Notifications</h1>
+<p class="ph-sub">Updates and replies from our office.</p>
+<section class="stack" data-live="notes">
+  {% for n in items %}
+    <a href="{% url 'open_notification' n.pk %}" class="list-row" style="{% if n.is_read %}background:#fff;border:1px solid #e7e0f0{% else %}background:#fffcf0;border:1px solid #f0d77a{% endif %}">
+      <span>{% if not n.is_read %}<span class="badge badge-new">New</span> <b>{{ n.text }}</b>{% else %}{{ n.text }}{% endif %}</span>
+      <span class="small muted">{{ n.created_at|date:"M j, g:i A" }}</span>
+    </a>
+  {% empty %}
+    <p class="muted">No notifications yet.</p>
+  {% endfor %}
+</section>
+{% endblock %}

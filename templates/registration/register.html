@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block messages %}{% endblock %}
+{% block content %}
+{% include "registration/_auth_open.html" %}
+    <div class="auth-waves" aria-hidden="true">
+      <svg viewBox="0 0 500 680" preserveAspectRatio="none">
+        <path d="M0 0 H500 L0 420 Z" fill="#3a0f55"/>
+        <path d="M500 0 V260 L180 0 Z" fill="#5a2680" opacity=".7"/>
+        <path d="M0 470 C70 420 120 400 180 430 C250 465 300 380 370 390 C430 398 470 430 500 420 V680 H0 Z" fill="#7a3a9a" opacity=".55"/>
+        <path d="M0 500 C60 450 110 440 170 470 C240 505 290 420 360 430 C420 438 460 470 500 460 V680 H0 Z" fill="#feb439"/>
+        <path d="M0 560 C90 520 150 540 220 560 C300 585 360 530 430 535 C460 537 485 548 500 556 V680 H0 Z" fill="#fdd36b"/>
+        <g fill="none" stroke="#fff3cf" stroke-opacity=".55" stroke-width="1.2">
+          <path d="M0 600 C90 570 150 590 220 605 C300 625 360 585 430 590 C460 592 485 600 500 606"/>
+          <path d="M0 618 C90 590 150 608 220 622 C300 642 360 604 430 608 C460 610 485 618 500 624"/>
+          <path d="M0 636 C90 610 150 626 220 640 C300 659 360 623 430 627 C460 629 485 636 500 642"/>
+          <path d="M0 654 C90 630 150 644 220 658 C300 676 360 642 430 646 C460 648 485 654 500 660"/>
+        </g>
+      </svg>
+    </div>
+    <div class="auth-form">
+      <h1>Create account</h1>
+      <p class="sub">Use your name as it appears on your valid ID.</p>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for err in form.non_field_errors %}<div class="auth-err">{{ err }}</div>{% endfor %}
+        {% include "core/_field.html" with field=form.full_name %}
+        {% include "core/_field.html" with field=form.email %}
+        <div class="two-col">
+          {% include "core/_field.html" with field=form.phone %}
+          {% include "core/_field.html" with field=form.city %}
+          {% include "core/_field.html" with field=form.password1 %}
+          {% include "core/_field.html" with field=form.password2 %}
+        </div>
+        {% include "core/_field.html" with field=form.agree_privacy %}
+        <button type="submit" class="b b-plum b-full">Create account</button>
+      </form>
+      {% include "registration/_flash.html" %}
+      <p class="auth-foot">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "core/portal.html" %}
+{% block title %}My Requests{% endblock %}
+{% block portal %}
+<h1 class="ph">My requests</h1>
+<div class="rq-tabs">{% for t in tabs %}<a href="?kind={{ t.key }}" class="{% if t.on %}on{% endif %}">{{ t.label }}</a>{% endfor %}</div>
+<div class="rq-list" data-live="rq-list">
+  {% for r in requests %}
+    <a href="{% url 'request_detail' r.pk %}" class="rq-row">
+      <span class="rq-main"><b>{{ r.title }}</b><small>{{ r.get_kind_display }} · {{ r.reference }}</small></span>
+      <span class="rq-prog">
+        {% if r.kind != "ask" %}
+          <span class="bars">{% for on in r.step_bars %}<i class="{% if on %}on{% endif %}"></i>{% endfor %}</span>
+          <span class="rq-st"><span class="badge {{ r.badge }}">{{ r.status }}</span><small>Step {{ r.step_number }} of {{ r.step_bars|length }}</small></span>
+        {% else %}
+          <span class="badge {{ r.badge }}">{{ r.status }}</span>
+        {% endif %}
+      </span>
+      <small class="rq-time">{{ r.updated_at|date:"M j" }}</small>
+    </a>
+  {% empty %}
+    <p class="muted rq-none">No requests here yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{# Shared chat box. "me_role" decides which side is "me". #}
+<div class="card chat-main">
+  <div class="chat-title">Chat with Atty. Shine Legal Assistance</div>
+  <div class="chat-messages" id="chat"{% if me_role == "staffside" %} data-live="chat" data-live-scroll="end"{% endif %}>
+    {% for m in req.messages.all %}
+      <div class="msg msg-{{ m.role }}{% if m.role == me_role or me_role == 'staffside' and m.role == 'staff' or me_role == 'staffside' and m.role == 'attorney' %} msg-me{% endif %}">
+        <span class="msg-meta">{{ m.sender_name }}
+          <span class="role role-{{ m.role }}">{% if m.role == "citizen" %}Citizen{% elif m.role == "attorney" %}Attorney{% elif m.role == "staff" %}Staff{% else %}Automatic{% endif %}</span>
+          · {{ m.created_at|date:"M j, g:i A" }}</span>
+        <div class="bubble">{{ m.text }}</div>
+      </div>
+    {% endfor %}
+  </div>
+  <form method="post" class="chat-form">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="reply">
+    <label for="id_text" class="hidden">Message</label>
+    {{ form.text }}
+    <button type="submit" class="btn">Send</button>
+  </form>
+</div>
+<script>var c = document.getElementById('chat'); if (c) c.scrollTop = c.scrollHeight;</script>

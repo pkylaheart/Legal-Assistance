@@ -1,0 +1,58 @@
+{% extends "core/portal.html" %}
+{% block title %}My profile{% endblock %}
+{% block portal %}
+<h1 class="ph">My profile</h1>
+<p class="ph-sub">Your details and what's been verified.</p>
+<div class="card pf-head">
+  <span class="pf-av">{{ initials }}</span>
+  <div class="pf-who"><b>{{ name }}</b><span>{{ form.email.value|default:"" }}{% if profile.phone %} &middot; {{ profile.phone }}{% endif %}</span></div>
+</div>
+<form method="post" id="pf-form">
+  {% csrf_token %}
+  <div class="pf-cols">
+    <div class="card pf-card"><h2 class="pf-h">Personal details</h2>
+      <div class="pf-grid">
+        {% for f in form %}
+        <div>
+          <label for="{{ f.id_for_label }}" class="pf-lbl">{{ f.label }}</label>
+          {{ f }}
+          {% if f.name == "phone" %}<span class="pf-hint">To change your number, message the office.</span>{% endif %}
+          {% for e in f.errors %}<div class="pf-err">{{ e }}</div>{% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+      {% if saved %}<p class="pf-saved">Your changes were saved.</p>{% endif %}
+    </div>
+    <div class="card pf-card"><h2 class="pf-h">Verification</h2>
+      <div class="pf-ver">
+        <div><b>Email</b><span class="tone-{% if profile.email_verified %}ok{% else %}bad{% endif %}">{% if profile.email_verified %}Verified{% else %}Not verified yet{% endif %}</span></div>
+        {% if not profile.email_verified %}<button type="submit" form="send-code" class="pf-btn pf-btn-line">Send code</button>{% endif %}
+      </div>
+      <div class="pf-ver">
+        <div><b>Mobile number</b><span class="tone-{% if profile.phone_verified %}ok{% else %}bad{% endif %}">{% if profile.phone_verified %}Verified{% else %}Not verified yet{% endif %}</span></div>
+        {% if not profile.phone_verified %}<a href="{% url 'verify_phone' %}" class="pf-btn pf-btn-dark">Verify now</a>{% endif %}
+      </div>
+      <div class="pf-ver" data-live="idstatus">
+        <div><b>Valid ID</b><span class="tone-{{ ver.id_tone }}">{{ ver.id_text }}{% if ver.id_type %}<em> &middot; {{ ver.id_type }}</em>{% endif %}</span></div>
+        {% if ver.id_needs %}<a href="{% url 'id_submit' %}" class="pf-btn pf-btn-dark">Verify now</a>{% endif %}
+      </div>
+      <p class="pf-note">You need a verified ID before booking a consultation.</p>
+    </div>
+  </div>
+  <div class="pf-barwrap"><div class="pf-bar{% if err %} show{% endif %}" id="pf-bar">
+    <span id="pf-bar-text"{% if err %} class="err"{% endif %}>{% if err %}{{ err }}{% else %}Careful, you have unsaved changes!{% endif %}</span>
+    <span class="pf-bar-act"><a href="{% url 'profile' %}" class="pf-reset">Reset</a><button type="submit" class="pf-save">Save changes</button></span>
+  </div></div>
+</form>
+<form method="post" action="{% url 'send_email_code' %}" id="send-code">{% csrf_token %}</form>
+<script>
+(function () {
+  var f = document.getElementById('pf-form'), bar = document.getElementById('pf-bar');
+  if (!f || !bar) return;
+  function snap() { return Array.prototype.map.call(f.querySelectorAll('input:not([type=hidden]),select'), function (e) { return e.value; }).join('|'); }
+  var start = snap();
+  function check() { if (snap() !== start) bar.classList.add('show'); else if (!document.getElementById('pf-bar-text').classList.contains('err')) bar.classList.remove('show'); }
+  f.addEventListener('input', check); f.addEventListener('change', check);
+})();
+</script>
+{% endblock %}

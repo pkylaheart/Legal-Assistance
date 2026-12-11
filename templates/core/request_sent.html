@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Sent!{% endblock %}
+{% block content %}
+<section class="qw-page">
+  <div class="qw-wrap">
+    <a href="{% url 'home' %}" class="qw-home">Back to home</a>
+    <h1 class="qw-h1">{% if req.kind == "ask" %}Ask a legal question{% else %}File a complaint{% endif %}</h1>
+    <p class="qw-lead">{% if req.kind == "ask" %}Get a reply from Atty. Shine's office in your chat. Free.{% else %}Report something that happened to you. Staff will review it.{% endif %}</p>
+    <div class="qw-card qw-done">
+      <span class="qw-done-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1e7a46" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+      <h2 class="qw-done-h">Sent!</h2>
+      <p class="qw-done-p">Reference no. <b>{{ req.reference }}</b>. Staff will read it within 1–2 working days and reply in your messages.</p>
+      <div class="qw-done-actions">
+        <a href="{% url 'request_detail' req.pk %}" class="btn btn-dark qw-done-btn">View my request</a>
+        <a href="{% url 'home' %}" class="qw-home qw-done-home">Back to home</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

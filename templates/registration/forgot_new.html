@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}New password{% endblock %}
+{% block messages %}{% endblock %}
+{% block content %}
+{% include "registration/_auth_open.html" %}
+    {% include "registration/_art.html" %}
+    <div class="auth-form">
+      <h1>New password</h1>
+      <p class="sub">Use at least 8 characters with a number.</p>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for err in form.non_field_errors %}<div class="auth-err">{{ err }}</div>{% endfor %}
+        {% include "core/_field.html" with field=form.new_password1 %}
+        {% include "core/_field.html" with field=form.new_password2 %}
+        <button type="submit" class="b b-plum b-full" style="margin-top:8px">Save new password</button>
+      </form>
+      {% include "registration/_flash.html" %}
+      <p class="auth-foot">Remembered it? <a href="{% url 'login' %}">Back to login</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}Appointment history · Staff{% endblock %}
+{% block content %}
+{% include "core/_page_head.html" with title="Appointments" %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="appts" %}
+  {% include "staff/_appt_tabs.html" %}
+
+  <form method="get" class="card staff-filters">
+    <label class="small lbl" style="flex:2 1 220px">Search<input type="text" name="q" value="{{ q }}" placeholder="Reference, citizen or concern" class="input"></label>
+    <label class="small lbl" style="flex:1 1 150px">Outcome
+      <select name="status" class="input">
+        <option value="">All outcomes</option>
+        {% for s in statuses %}<option value="{{ s }}" {% if s == status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select></label>
+    <label class="small lbl" style="flex:1 1 150px">From<input type="date" name="date_from" value="{{ date_from }}" class="input"></label>
+    <label class="small lbl" style="flex:1 1 150px">To<input type="date" name="date_to" value="{{ date_to }}" class="input"></label>
+    <div class="row" style="flex:none"><button class="btn-small btn">Filter</button><a href="{% url 'staff_appointment_history' %}" class="btn-small btn-white">Clear</a></div>
+  </form>
+
+  <div class="card table-wrap" data-live="list">
+    <table class="table">
+      <tr><th>Date</th><th>Time</th><th>Citizen</th><th>Concern</th><th>Outcome</th><th>Last change</th></tr>
+      {% for a in page %}
+        <tr>
+          <td><b>{{ a.appointment_date|date:"D, M j, Y" }}</b></td>
+          <td>{{ a.appointment_time }}</td>
+          <td>{{ a.user.get_full_name|default:a.user.username }}</td>
+          <td><a href="{% url 'staff_request_detail' a.pk %}">{{ a.details|truncatechars:45 }}</a></td>
+          <td><span class="badge {{ a.badge }}">{{ a.status }}</span>{% if a.times_moved %}<br><span class="small muted">Moved {{ a.times_moved }} time{{ a.times_moved|pluralize }}</span>{% endif %}</td>
+          <td class="small">{% if a.last_change %}{{ a.last_change.created_at|date:"M j, Y g:i A" }}<br><span class="muted">{{ a.last_change.changed_by.get_full_name|default:a.last_change.changed_by.username|default:"System" }}{% if a.last_change.note %} · {{ a.last_change.note }}{% endif %}</span>{% else %}<span class="muted">No record</span>{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="muted">No finished appointments match.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% include "staff/_pager.html" %}
+</section>
+{% endblock %}

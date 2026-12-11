@@ -1,0 +1,60 @@
+{% extends "core/portal.html" %}
+{% load booking %}
+{% block title %}Appointments{% endblock %}
+{% block portal %}
+<h1 class="ph">Appointments</h1>
+<p class="ph-sub">Your upcoming meetings with Atty. Shine and your appointment history.</p>
+
+{% if upcoming %}<h2 class="ap-h2">Upcoming</h2>{% endif %}
+<div class="ap-up-list" data-live="upcoming">
+  {% for a in upcoming %}
+  {% with closed=a.day_closed %}
+  <div class="ap-up">
+    <div class="ap-up-date"><span>{{ a.appointment_date|date:"M"|upper }}</span><b>{{ a.appointment_date|date:"j" }}</b></div>
+    <div class="ap-up-main">
+      <div class="ap-up-when">{{ a.appointment_date|date:"D, M j" }} · {{ a.appointment_time|hour_span }}</div>
+      <div class="ap-up-sub">{{ a.mode|mode_label }} · {{ a.title }}</div>
+    </div>
+    {% if closed %}
+      <div class="ap-up-note ap-up-closed"><b>The office is closed this day.</b> Please pick a new time or message the office.</div>
+    {% elif a.appointment_label == "Confirmed" and a.mode|mode_label == "Online" %}
+      <div class="ap-up-note">Your video call link arrives in Messages 1 hour before the start.</div>
+    {% endif %}
+    {% if a.appointment_label == "Pending" and not closed %}
+      <div class="ap-wait">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2b0a3d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+        <div><b>Waiting for confirmation</b><span>Staff confirm within 1–2 working days.</span></div>
+      </div>
+    {% endif %}
+  </div>
+  {% endwith %}
+  {% endfor %}
+</div>
+
+<h2 class="ap-h2 ap-h2-hist">Appointment history</h2>
+<div class="card ap-hist">
+  {% if not history %}<p class="muted ap-hist-empty">No past appointments yet.</p>{% endif %}
+  <div class="ap-hist-scroll">
+    {% for a in history %}
+    <div class="ap-hist-row">
+      <div class="ap-hist-date"><span>{{ a.appointment_date|date:"M"|upper }}</span><b>{{ a.appointment_date|date:"j" }}</b></div>
+      <div class="ap-hist-main"><b>{{ a.title }}</b><small>{{ a.appointment_date|date:"D, M j" }} · {{ a.appointment_time|hour_span }} · {{ a.mode|mode_label }}</small></div>
+      <span class="ap-st ap-st-{{ a.appointment_label|lower }}">{{ a.appointment_label }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="ap-more">
+  <div class="ap-more-text">
+    <h2>Need another appointment?</h2>
+    <p>Pick a day and time that works for you. Each meeting with Atty. Shine is 1 hour, in person or online.</p>
+    <a href="{% url 'request_new' 'book' %}" class="b b-yellow">Book a consultation</a>
+  </div>
+  <div class="ap-deco-a" aria-hidden="true"></div>
+  <div class="ap-deco-b" aria-hidden="true">
+    <div class="ap-deco-head"><span>DEC</span><span>2026</span></div>
+    <div class="ap-deco-grid">{% for d in deco_days %}<span{% if d == 17 %} class="hot"{% endif %}>{{ d }}</span>{% endfor %}</div>
+  </div>
+</div>
+{% endblock %}

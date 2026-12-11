@@ -1,0 +1,111 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}{{ person.get_full_name|default:person.username }} · Citizens · Staff{% endblock %}
+{% block content %}
+{% include "core/_page_head.html" with eyebrow="Citizens" title=person.get_full_name|default:person.username %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="citizens" %}
+  <div><a href="{% url 'staff_citizens' %}" class="small">&larr; All citizens</a></div>
+
+  <nav class="staff-tabs" aria-label="Citizen sections">
+    {% for key, label in tabs %}<a href="?tab={{ key }}" {% if tab == key %}class="is-on" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+
+  {% if tab == "overview" %}
+  <div class="grid-2" data-live="info">
+    <div class="card stack" style="gap:12px">
+      <b>Contact</b>
+      <dl class="scz-facts">
+        <dt>Name</dt><dd>{{ person.get_full_name|default:"Not given" }}</dd>
+        <dt>Username</dt><dd>{{ person.username }}</dd>
+        <dt>Email</dt><dd>{{ person.email|default:"Not given" }}</dd>
+        <dt>Phone</dt><dd>{{ profile.phone|default:"Not given" }}</dd>
+        <dt>Town</dt><dd>{{ profile.city|default:"Not given" }}</dd>
+        <dt>Barangay</dt><dd>{{ profile.barangay|default:"Not given" }}</dd>
+        <dt>Address</dt><dd>{{ profile.address|default:"Not given" }}</dd>
+        <dt>Joined</dt><dd>{{ person.date_joined|date:"M j, Y" }}</dd>
+        <dt>Last login</dt><dd>{% if last_login %}{{ last_login|date:"M j, Y g:i A" }}{% else %}Never{% endif %}</dd>
+        <dt>Account</dt><dd>{% if person.is_active %}Active{% else %}Inactive{% endif %}</dd>
+      </dl>
+    </div>
+
+    <div class="card stack" style="gap:12px">
+      <b>Verification</b>
+      <dl class="scz-facts">
+        <dt>Mobile number</dt><dd>{% if profile.phone_verified %}<span class="badge badge-green">Verified</span>{% else %}<span class="badge badge-yellow">Not verified</span>{% endif %}</dd>
+        <dt>Email</dt><dd>{% if not person.email %}<span class="muted">No email</span>{% elif profile.email_verified %}<span class="badge badge-green">Verified</span>{% else %}<span class="badge badge-yellow">Not verified</span>{% endif %}</dd>
+        <dt>Valid ID</dt><dd>{% if person.id_check %}{% if person.id_check.status == "verified" %}<span class="badge badge-green">Verified</span>{% elif person.id_check.status == "pending" %}<span class="badge badge-yellow">Pending</span>{% else %}<span class="badge badge-red">Rejected</span>{% endif %}
+          <span class="small muted">{{ person.id_check.id_type }}</span><br><a class="small" href="{% url 'staff_id_check_detail' person.id_check.pk %}">Open the ID check</a>{% else %}<span class="muted">No ID sent yet</span>{% endif %}</dd>
+        <dt>Requests</dt><dd>{{ n_requests }} in total{% if n_requests %}, {{ n_open }} still open{% endif %}</dd>
+      </dl>
+      <p class="small muted" style="margin:0">This page cannot delete or deactivate an account. Account deletion requests are handled by Atty. Shine.</p>
+    </div>
+  </div>
+
+  <div class="card stack" style="gap:10px" data-live="flag">
+    <div class="row-between"><b>Attorney review</b>{% if profile.flagged_for_attorney %}<span class="badge badge-red">Flagged for Atty. Shine</span>{% endif %}</div>
+    {% if profile.flagged_for_attorney %}
+      <p style="margin:0">{{ profile.flag_reason }}</p>
+      <p class="small muted" style="margin:0">Flagged{% if profile.flagged_by %} by {{ profile.flagged_by.get_full_name|default:profile.flagged_by.username }}{% endif %}{% if profile.flagged_at %} on {{ profile.flagged_at|date:"M j, Y g:i A" }}{% endif %}. The citizen cannot see this.</p>
+      {% if my_role == "attorney" %}
+        <form method="post" action="{% url 'staff_citizen_unflag' person.pk %}" data-confirm="Clear this flag? It will no longer show as needing your review.">{% csrf_token %}<button class="btn-small btn">Clear flag</button></form>
+      {% else %}
+        <p class="small muted" style="margin:0">Only Atty. Shine can clear this flag.</p>
+      {% endif %}
+    {% else %}
+      <p class="small muted" style="margin:0">Use this when something about the citizen needs Atty. Shine's decision, such as a repeated or sensitive case. She is notified. The citizen is not.</p>
+      <div><button type="button" class="btn-small btn-white" data-dialog="flag-dialog">Flag for attorney review</button></div>
+      <dialog id="flag-dialog" class="staff-dialog">
+        <form method="post" action="{% url 'staff_citizen_flag' person.pk %}" class="stack" style="gap:12px">
+          {% csrf_token %}
+          <div><b>Flag {{ person.get_full_name|default:person.username }} for Atty. Shine</b><br><span class="small muted">She will see your reason on this page. The citizen will not be told.</span></div>
+          <textarea name="reason" rows="3" class="input" required minlength="5" maxlength="300" placeholder="Why should Atty. Shine look at this citizen?" aria-label="Reason for Atty. Shine"></textarea>
+          <div class="row" style="justify-content:flex-end">
+            <button type="button" class="btn-small btn-white" data-close>Cancel</button>
+            <button class="btn-small btn">Flag citizen</button>
+          </div>
+        </form>
+      </dialog>
+    {% endif %}
+  </div>
+
+  {% elif tab == "requests" %}
+  <div class="card table-wrap" data-live="t1">
+    <table class="table appt-table">
+      <tr><th>Request</th><th>Concern</th><th>Status</th><th>Dates</th><th>Actions</th></tr>
+      {% for r in page %}
+        <tr>
+          <td><a href="{% url 'staff_request_detail' r.pk %}"><b>{{ r.reference }}</b></a><br><span class="small muted">{{ r.get_kind_display }}</span></td>
+          <td>{{ r.title|truncatechars:60 }}<br><span class="small muted">{{ r.practice_area }}</span></td>
+          <td><span class="badge {{ r.badge }}">{{ r.status }}</span></td>
+          <td class="small" style="white-space:nowrap">Sent {{ r.created_at|date:"M j, Y" }}{% if r.kind == "book" and r.appointment_date %}<br><span class="muted">Appointment {{ r.appointment_date|date:"M j" }}, {{ r.appointment_time }}</span>{% endif %}</td>
+          <td class="appt-cell"><div class="appt-actions"><a href="{% url 'staff_request_detail' r.pk %}" class="btn-small btn-white">Open</a></div></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="muted">This citizen has not sent any request yet.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% include "staff/_pager.html" %}
+
+  {% else %}
+  <div class="card table-wrap" data-live="t2">
+    <table class="table appt-table">
+      <tr><th>Document</th><th>Request</th><th>Review</th><th>Actions</th></tr>
+      {% for d in page %}
+        <tr>
+          <td><b>{{ d.get_kind_display }}</b><br><span class="small muted">{{ d.filename|truncatechars:34 }}{% if d.size_label %} · {{ d.size_label }}{% else %} · file missing{% endif %}</span><br><span class="small muted">Sent {{ d.uploaded_at|date:"M j, Y" }}</span></td>
+          <td><a href="{% url 'staff_request_detail' d.request_id %}"><b>{{ d.request.reference }}</b></a><br><span class="small muted">{{ d.request.title|truncatechars:40 }}</span></td>
+          <td style="white-space:nowrap">{% if d.reviewed %}<span class="badge badge-green">Reviewed</span>{% else %}<span class="badge badge-yellow">Not reviewed</span>{% endif %}</td>
+          <td class="appt-cell">{% include "staff/_doc_actions.html" %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="muted">This citizen has not uploaded any document.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% include "staff/_pager.html" %}
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}{% include "staff/_dialog_js.html" %}{% endblock %}

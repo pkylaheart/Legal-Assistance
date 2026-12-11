@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block messages %}{% endblock %}
+{% block content %}
+{% include "registration/_auth_open.html" %}
+    {% include "registration/_art.html" %}
+    <div class="auth-form">
+      <h1>{{ title }}</h1>
+      <p class="sub">{{ intro }}<br><b style="color:#2b0a3d">{{ sent_to }}</b></p>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for err in form.non_field_errors %}<div class="auth-err">{{ err }}</div>{% endfor %}
+        <div class="code-wrap" id="code-wrap">
+          <div class="code-boxes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          {{ form.code }}
+        </div>
+        {{ form.code.errors }}
+        {% include "registration/_flash.html" %}
+        <button type="submit" class="b b-plum b-full" style="margin-top:28px">{{ button|default:"Verify" }}</button>
+      </form>
+      <form method="post" class="auth-foot" style="margin-top:22px">
+        {% csrf_token %}
+        {% if wait %}<span class="muted">You can ask for a new code in {{ wait }} seconds.</span>
+        {% else %}Didn't get it? <button type="submit" name="resend" value="1" class="link-btn">Resend code</button>{% endif %}
+      </form>
+      {% if edit_url %}<p class="auth-foot" style="margin-top:8px">{{ edit_text }} <a href="{% url edit_url %}">Edit it</a></p>{% endif %}
+      {% if back_login %}<p class="auth-foot" style="margin-top:8px">Remembered it? <a href="{% url 'login' %}">Back to login</a></p>{% endif %}
+      <p class="auth-foot muted" style="font-size:13px;margin-top:14px">The code expires in 5 minutes. You have 5 tries.</p>
+    </div>
+  </div>
+</section>
+<script>
+  (function () {
+    var wrap = document.getElementById('code-wrap'); if (!wrap) return;
+    var input = wrap.querySelector('input'), boxes = wrap.querySelectorAll('.code-boxes span');
+    wrap.classList.add('js');
+    function paint() {
+      var v = input.value.replace(/\D/g, '').slice(0, 6); input.value = v;
+      boxes.forEach(function (b, i) {
+        b.textContent = v[i] || '';
+        b.className = (document.activeElement === input && v.length === i) || (v.length === 6 && i === 5 && document.activeElement === input) ? 'cur' : (v[i] ? 'fill' : '');
+      });
+    }
+    ['input', 'focus', 'blur', 'keyup'].forEach(function (e) { input.addEventListener(e, paint); });
+    wrap.addEventListener('click', function () { input.focus(); });
+    input.focus(); paint();
+  })();
+</script>
+{% endblock %}

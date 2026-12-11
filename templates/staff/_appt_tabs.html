@@ -1,0 +1,5 @@
+<nav class="staff-tabs" aria-label="Appointment pages">
+  <a href="{% url 'staff_appointment_requests' %}" {% if tab == 'requests' %}class="is-on" aria-current="page"{% endif %}>New requests</a>
+  <a href="{% url 'staff_appointments' %}" {% if tab == 'upcoming' %}class="is-on" aria-current="page"{% endif %}>Upcoming</a>
+  <a href="{% url 'staff_appointment_history' %}" {% if tab == 'history' %}class="is-on" aria-current="page"{% endif %}>History</a>
+</nav>

@@ -1,0 +1,44 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}Inquiry from {{ item.name }} · Staff{% endblock %}
+{% block content %}
+{% include "core/_page_head.html" with eyebrow="Contact inquiries" title=item.name sub=item.topic %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="contacts" %}
+<div data-live="contact" data-live-reload hidden>{{ item.is_handled }}|{{ item.replied_at|date:"U" }}</div>
+  <div><a href="{% url 'staff_contacts' %}" class="small">&larr; All inquiries</a></div>
+
+  <div class="card stack" style="gap:12px">
+    <div class="row-between">
+      <span>{% if item.is_handled %}<span class="badge badge-green">{% if item.replied_at %}Replied{% else %}Handled{% endif %}</span>{% else %}<span class="badge badge-yellow">New</span>{% endif %}
+        <span class="small muted">Received {{ item.created_at|date:"M j, Y g:i A" }}</span></span>
+      <form method="post" action="{% url 'staff_contact_handle' item.pk %}">{% csrf_token %}<input type="hidden" name="stay" value="1">
+        {% if item.is_handled %}<input type="hidden" name="handled" value="0"><button class="btn-small btn-white">Put back to new</button>
+        {% else %}<input type="hidden" name="handled" value="1"><button class="btn-small btn-white">Mark handled without a reply</button>{% endif %}</form>
+    </div>
+    <dl class="scz-facts">
+      <dt>Email</dt><dd>{{ item.email }}</dd>
+      <dt>Phone</dt><dd>{{ item.phone|default:"Not given" }}</dd>
+      <dt>Account</dt><dd>{% if account %}<a href="{% url 'staff_citizen_detail' account.pk %}">{{ account.get_full_name|default:account.username }}</a>{% else %}<span class="muted">No account with this email</span>{% endif %}</dd>
+    </dl>
+    <div class="smsg-m smsg-user"><div class="smsg-text">{{ item.message|linebreaksbr }}</div></div>
+    {% if is_deletion %}<p class="small" style="margin:0"><b>This is an account deletion request.</b> Staff cannot delete accounts. Please pass it to Atty. Shine, who decides on deletions.</p>{% endif %}
+  </div>
+
+  {% if item.replied_at %}
+  <div class="card stack" style="gap:8px">
+    <b>Reply sent</b>
+    <p class="small muted" style="margin:0">{{ item.replied_at|date:"M j, Y g:i A" }}{% if item.replied_by %} by {{ item.replied_by.get_full_name|default:item.replied_by.username }}{% endif %}</p>
+    <div class="smsg-m smsg-staff"><div class="smsg-text">{{ item.reply|linebreaksbr }}</div></div>
+  </div>
+  {% else %}
+  <form method="post" action="{% url 'staff_contact_reply' item.pk %}" class="card stack" style="gap:10px" data-confirm="Send this reply to {{ item.email }}?">{% csrf_token %}
+    <label class="small lbl">Your reply
+      <textarea name="text" rows="6" class="input" required minlength="5" maxlength="1500" placeholder="Write the answer {{ item.name }} will receive by email."></textarea></label>
+    <p class="small muted" style="margin:0">Sent to {{ item.email }}{% if account %} and shown as a notification on their account{% endif %}. The inquiry is marked handled.</p>
+    <div><button class="btn">Send reply</button></div>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}{% include "staff/_dialog_js.html" %}{% endblock %}

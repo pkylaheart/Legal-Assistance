@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load booking %}
+{% block title %}Book a consultation{% endblock %}
+{% block content %}
+<section class="qw-page"><div class="qw-wrap">
+<a href="{% url 'appointments' %}" class="qw-home">Back to my appointments</a>
+<h1 class="qw-h1">Book a consultation</h1>
+<p class="qw-lead">Pick a day and time. Staff confirm it within 1–2 working days.</p>
+<div class="qw-card bk-card">
+  <h2 class="h2" style="margin:0">{% if active|length > 1 %}You have 2 appointments{% else %}You already have an appointment{% endif %}</h2>
+  {% for a in active %}
+    <div class="bk-have">
+      <div class="bk-have-info">
+        <div class="bk-have-when">{{ a.appointment_date|date:"D, M" }} {{ a.appointment_date.day }} · {{ a.appointment_time|hour_span }}</div>
+        <div class="bk-have-sub">{{ a.mode|mode_label }} · {{ a.appointment_label }}</div>
+      </div>
+      {% if a.appointment_label == "Pending" %}
+        <div class="bk-have-act" data-ask-box>
+          <div data-ask-normal>
+            <a href="{% url 'request_new' 'book' %}?move={{ a.pk }}" class="ap-act ap-edit">Edit</a>
+            <button type="button" class="ap-act ap-cancel" data-ask>Cancel</button>
+          </div>
+          <form method="post" action="{% url 'cancel_appointment' a.pk %}" class="bk-ask" data-ask-confirm hidden>{% csrf_token %}
+            <input type="hidden" name="back" value="book">
+            <span>Cancel this appointment?</span>
+            <button type="submit" class="ap-act ap-yes">Yes, cancel</button>
+            <button type="button" class="ap-act ap-no" data-ask-no>No</button>
+          </form>
+        </div>
+      {% else %}
+        <div class="bk-locked"><b>Confirmed.</b> To change or cancel, <button type="button" class="bk-linkbtn" id="bk-msg-office">message the office</button>.</div>
+      {% endif %}
+    </div>
+  {% endfor %}
+  {% if can_add %}
+    <div class="bk-more"><p class="small muted">Have another concern? You can have up to 2 pending or confirmed appointments at a time.</p><a href="{% url 'request_new' 'book' %}?new=1" class="b b-outline">Create another booking</a></div>
+  {% else %}
+    <p class="small muted" style="margin-top:20px">You've reached the limit of 2 appointments. Cancel one or wait until it's done to book again.</p>
+  {% endif %}
+</div>
+<script>
+  document.querySelectorAll('[data-ask-box]').forEach(function (box) {
+    var normal = box.querySelector('[data-ask-normal]'), confirmBox = box.querySelector('[data-ask-confirm]');
+    box.querySelector('[data-ask]').addEventListener('click', function () { normal.hidden = true; confirmBox.hidden = false; });
+    box.querySelector('[data-ask-no]').addEventListener('click', function () { confirmBox.hidden = true; normal.hidden = false; });
+  });
+  var office = document.getElementById('bk-msg-office');
+  if (office) office.addEventListener('click', function () { var fab = document.getElementById('chat-fab'); if (fab) fab.click(); });
+</script>
+</div></section>
+{% endblock %}

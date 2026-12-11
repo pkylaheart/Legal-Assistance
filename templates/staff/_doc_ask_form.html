@@ -1,0 +1,11 @@
+{% comment %}Typed-request form inside a staff-dialog. Needs r (the request), back, and citizen_id when it sits on a citizen's page.{% endcomment %}
+<form method="post" action="{% url 'staff_document_request' r.pk %}" class="stack" style="gap:12px">
+  {% csrf_token %}<input type="hidden" name="back" value="{{ back }}">{% if citizen_id %}<input type="hidden" name="citizen" value="{{ citizen_id }}">{% endif %}
+  <div><b>Ask {{ r.user.get_full_name|default:r.user.username }} for a document</b><br>
+    <span class="small muted">{{ r.reference }}. The request moves to “Need more info”, and the citizen gets a message and a notification.</span></div>
+  <textarea name="text" rows="3" class="input" required minlength="5" maxlength="500" placeholder="What should the citizen send? (for example: a clear photo of the barangay certificate, both sides)" aria-label="What should the citizen send?"></textarea>
+  <div class="row" style="justify-content:flex-end">
+    <button type="button" class="btn-small btn-white" data-close>Cancel</button>
+    <button class="btn-small btn">Send request</button>
+  </div>
+</form>

@@ -1,0 +1,44 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}Appointments · Staff{% endblock %}
+{% block content %}
+{% include "core/_page_head.html" with title="Appointments" sub="Office hours: Monday to Friday, 9:00 AM – 5:00 PM." %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="appts" %}
+  {% include "staff/_appt_tabs.html" %}
+
+  {% if conflicts %}
+  <div class="card table-wrap" data-live="t1">
+    <b>Needs a new time</b>
+    <p class="small muted" style="margin:2px 0 8px">The office is closed or the time is blocked on these days. The citizens were told. Move each one or decline it.</p>
+    {% include "staff/_appt_table.html" with rows=conflicts empty="" mode="conflict" %}
+  </div>
+  {% endif %}
+
+  <div class="card table-wrap" data-live="t2">
+    {% include "staff/_appt_table.html" with rows=confirmed empty="No confirmed appointments yet." mode="confirmed" %}
+  </div>
+
+  {% if past_open %}
+  <div class="card table-wrap" data-live="t3">
+    <b>Past appointments to close</b>
+    <p class="small muted" style="margin:2px 0 8px">The day has passed but the appointment is still open. Mark it completed, or decline it.</p>
+    {% include "staff/_appt_table.html" with rows=past_open empty="" mode="past" %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.querySelectorAll('form[data-confirm]').forEach(function (f) {
+    f.addEventListener('submit', function (e) { if (!window.confirm(f.dataset.confirm)) e.preventDefault(); });
+  });
+  document.querySelectorAll('[data-dialog]').forEach(function (b) {
+    b.addEventListener('click', function () { document.getElementById(b.dataset.dialog).showModal(); });
+  });
+  document.querySelectorAll('dialog.staff-dialog').forEach(function (d) {
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    d.querySelectorAll('[data-close]').forEach(function (c) { c.addEventListener('click', function () { d.close(); }); });
+  });
+</script>
+{% endblock %}

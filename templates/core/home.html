@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Atty. Shine – Free legal help in Lucena City{% endblock %}
+{% block content %}
+
+<div class="purple-zone">
+  <div class="bg-drift" aria-hidden="true"></div>
+  <!-- Hero -->
+  <section class="hero2">
+    <div>
+      <div class="hero2-eyebrow">Meet Your Lawyer</div>
+      <h1>Atty. Shine</h1>
+      <p><b>Atty. Sunshine Abcede-Llaga</b>, the first woman lawyer in the City Council of Lucena who served for 3 terms. Laban ng <b>Kababaihan</b>, <b>Kabataan</b>, at <b>Katarungan</b>.</p>
+      <div class="hero2-buttons">
+        <a href="{% url 'about' %}" class="b b-ghost">Read my story</a>
+        <a href="{% url 'request_new' 'book' %}" class="b b-pink">Book a consultation</a>
+      </div>
+    </div>
+    <img class="hero2-img" src="{% static 'img/hero-shine.webp' %}" alt="Atty. Shine smiling with arms crossed, in front of a sun" width="646" height="605">
+  </section>
+
+  <!-- Her work in Lucena -->
+  <section class="work" aria-labelledby="work-title">
+    <div class="work-head">
+      <h2 id="work-title">Her work in Lucena</h2>
+      <p>From barangay halls to city sessions, here is Konsi Shine out in the community.</p>
+    </div>
+    <div class="strip">
+      <div class="strip-track">
+        {% for copy in "12" %}
+          <figure class="photo-card" {% if copy == "2" %}aria-hidden="true"{% endif %}><img src="{% static 'img/advocacy-children-month.jpg' %}" alt="{% if copy == '1' %}National Children's Month with CSWDO Lucena{% endif %}" loading="lazy"><figcaption>National Children's Month with CSWDO Lucena</figcaption></figure>
+          <figure class="photo-card" {% if copy == "2" %}aria-hidden="true"{% endif %}><img src="{% static 'img/advocacy-katarungan.jpg' %}" alt="{% if copy == '1' %}Katarungang Pambarangay training{% endif %}" loading="lazy"><figcaption>Katarungang Pambarangay training and seminar</figcaption></figure>
+          <figure class="photo-card" {% if copy == "2" %}aria-hidden="true"{% endif %}><img src="{% static 'img/advocacy-speaker.jpg' %}" alt="{% if copy == '1' %}Resource speaker on equal rights{% endif %}" loading="lazy"><figcaption>Resource speaker on equal rights and inclusion</figcaption></figure>
+          <figure class="photo-card" {% if copy == "2" %}aria-hidden="true"{% endif %}><img src="{% static 'img/advocacy-council.jpg' %}" alt="{% if copy == '1' %}At work in the Sangguniang Panlungsod{% endif %}" loading="lazy"><figcaption>At work in the Sangguniang Panlungsod</figcaption></figure>
+          <figure class="photo-card" {% if copy == "2" %}aria-hidden="true"{% endif %}><img src="{% static 'img/advocacy-quezon.jpg' %}" alt="{% if copy == '1' %}Serving communities across Quezon{% endif %}" loading="lazy"><figcaption>Serving communities across Quezon</figcaption></figure>
+        {% endfor %}
+      </div>
+    </div>
+    <svg class="wave-bottom" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 140 L0 70 C 260 10, 560 30, 760 70 C 1000 118, 1240 110, 1440 40 L1440 140 Z" fill="#feb439"/></svg>
+  </section>
+</div>
+
+<!-- Get started -->
+<section class="start">
+  <h2>What do you need today?</h2>
+  <p>Free legal help from Atty. Shine's office. Pick what you need and we'll take it from there.</p>
+  <div class="start-grid">
+    <a class="svc" href="{% url 'request_new' 'ask' %}">
+      <div class="svc-top" style="background:#5c3d63"><span class="svc-ic" style="background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35)"><img src="{% static 'img/icon-email.png' %}" alt=""></span></div>
+      <div class="svc-body"><h3>Ask a legal question</h3><p>Get a reply in your chat. No meeting needed.</p><span class="svc-btn">Ask now</span></div>
+    </a>
+    <a class="svc" href="{% url 'request_new' 'complain' %}">
+      <div class="svc-top" style="background:#ec1c6b"><span class="svc-ic" style="background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35)"><img src="{% static 'img/icon-document.png' %}" alt=""></span></div>
+      <div class="svc-body"><h3>File a complaint</h3><p>Report something that happened to you, with your proof.</p><span class="svc-btn">File now</span></div>
+    </a>
+    <a class="svc" href="{% url 'request_new' 'book' %}">
+      <div class="svc-top" style="background:#fdcf08;--circ:rgba(255,255,255,.45)"><span class="svc-ic" style="background:rgba(255,255,255,.3);border:1px solid rgba(255,255,255,.6)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M8 14h2M14 14h2M8 17h2"/></svg></span></div>
+      <div class="svc-body"><h3>Book a consultation</h3><p>Meet Atty. Shine in person or online. Needs a verified ID.</p><span class="svc-btn">Book now</span></div>
+    </a>
+  </div>
+<svg class="tear" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 L0 30 L1440 30 L1440 60 Z" fill="#fbf4ec"/></svg>
+</section>
+
+<!-- Practice areas -->
+<section class="areas">
+  <div class="wrap">
+    <h2>What Atty. Shine can help with</h2>
+    <p class="areas-sub">Pick a topic, then click a case to see what the law says, examples, and what to prepare.</p>
+    <div class="hp-grid">
+      {% for area in areas %}
+      <a class="hp-t" href="{% url 'area_detail' area.slug %}">
+        <img class="i-off" src="{% static 'img/tiles/' %}{{ area.icon }}.png" alt="">
+        <img class="i-on" src="{% static 'img/tiles/' %}{{ area.icon }}-on.png" alt="">
+        <span class="tn">{{ area.name }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+<svg class="tear" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 L0 33 L33 32 L65 16 L85 22 L118 16 L137 23 L175 32 L214 28 L241 26 L280 25 L298 28 L327 19 L364 17 L397 15 L421 23 L443 21 L473 26 L506 16 L529 28 L559 31 L585 18 L616 31 L642 27 L671 26 L696 18 L716 19 L738 21 L777 21 L795 29 L831 19 L857 23 L875 18 L906 31 L935 33 L971 24 L993 30 L1030 34 L1069 15 L1101 31 L1131 26 L1161 26 L1182 29 L1220 26 L1239 20 L1259 20 L1291 19 L1312 24 L1349 15 L1370 14 L1406 18 L1440 17 L1440 60 Z" fill="#4a1a6b"/></svg>
+</section>
+
+<!-- How it works: matches prototype (hover or tap a step to change the phone) -->
+<section class="hiw" id="how-it-works">
+  <div class="hiw-head">
+    <h2>How it works</h2>
+    <p>Three simple steps. Tap a step to see it on the phone.</p>
+  </div>
+  <div class="hiw-grid">
+    <div class="hiw-left">
+      <div class="hiw-steps">
+      <button type="button" class="hiw-step on" data-i="0"><span class="hiw-dot">1</span><span class="hiw-tx"><span class="t">Create your account</span><span class="x">Sign up with your mobile number. It only takes a minute.</span></span></button>
+      <button type="button" class="hiw-step" data-i="1"><span class="hiw-dot">2</span><span class="hiw-tx"><span class="t">Tell us what you need</span><span class="x">Ask a question, file a complaint, or book a meeting with Atty. Shine.</span></span></button>
+      <button type="button" class="hiw-step" data-i="2"><span class="hiw-dot">3</span><span class="hiw-tx"><span class="t">Get a reply</span><span class="x">Staff reply in Messages, usually within 1 to 2 working days.</span></span></button>
+      </div>
+    </div>
+    <div class="hiw-phone" aria-hidden="true">
+      <span class="hiw-notch"></span>
+      <div class="hiw-screen">
+        <div class="how-sc hiw-pane on">
+          <h4>Create account</h4>
+          <label>Full name</label><div class="f">Maria Santos</div>
+          <label>Mobile number</label><div class="f act">0917 123 4567<span class="how-caret"></span></div>
+          <label>City</label><div class="f">Lucena City</div>
+          <div class="hiw-cta">Sign up</div>
+        </div>
+        <div class="how-sc hiw-pane">
+          <h4>What do you need?</h4>
+          <div class="hiw-opts"><div class="o1">Ask a legal question</div><div>File a complaint</div><div>Book a consultation</div></div>
+          <div class="hiw-q">My landlord won't return my deposit. What can I do?</div>
+        </div>
+        <div class="how-sc hiw-pane">
+          <h4>Messages</h4>
+          <div class="hiw-msgs"><div class="me">My landlord won't return my deposit.</div><div class="them"><b>Atty. Shine's office</b><br>Hi Maria! Your landlord should return the deposit unless there is unpaid rent or damage. Here's what to do next...</div><div class="ok">Replied in 1 day</div></div>
+        </div>
+        <div class="hiw-dots"><span class="on"></span><span></span><span></span></div>
+      </div>
+    </div>
+  </div>
+  <svg class="hiw-edge" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 L0 25 L37 14 L57 20 L94 26 L116 34 L142 25 L179 25 L212 17 L233 29 L265 29 L298 23 L318 18 L339 24 L380 22 L413 19 L447 14 L471 30 L500 18 L540 31 L558 30 L585 34 L605 22 L639 25 L662 25 L704 21 L739 31 L781 30 L809 34 L834 33 L876 20 L901 26 L942 21 L966 30 L999 25 L1040 14 L1058 22 L1091 22 L1115 33 L1144 28 L1185 25 L1214 16 L1239 17 L1264 29 L1288 24 L1312 29 L1349 33 L1367 29 L1405 25 L1440 16 L1440 60 Z" fill="#f7f3f9"/></svg>
+</section>
+<!-- Questions people ask -->
+<section class="faq3 topo topo-last">
+  <div class="faq4">
+    <div class="faq4-left">
+      <h2>Questions<br><em>people ask</em></h2>
+      <p class="faq4-lead">Quick answers before you send a request. Still unsure? Send your question to Atty. Shine's office and read the reply in your account. No need to line up at City Hall.</p>
+      <div class="faq4-cta">
+        <a href="{% url 'request_new' 'ask' %}" class="faq4-btn faq4-y">Ask a legal question</a>
+        <a href="{% url 'contact' %}" class="faq4-btn faq4-o">Contact the office</a>
+      </div>
+    </div>
+    <div class="faq4-right">
+      {% for faq in home_faqs %}
+      <div class="faq4-item{% if forloop.first %} open{% endif %}">
+        <button type="button" class="faq4-q" id="fq-q{{ forloop.counter0 }}" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="fq-a{{ forloop.counter0 }}"><span>{{ faq.0 }}</span><i aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></i></button>
+        <div class="faq4-a" id="fq-a{{ forloop.counter0 }}" role="region" aria-labelledby="fq-q{{ forloop.counter0 }}"><div><p>{{ faq.1 }}</p></div></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% if week_appointments %}
+<div class="pop-wrap" id="week-pop" role="dialog" aria-label="Your appointments this week">
+  <div class="pop">
+    <h2>Your appointment{{ week_appointments|length|pluralize }} this week</h2>
+    {% for a in week_appointments %}
+      <div class="pop-item"><b>{{ a.appointment_date|date:"D, M j" }} · {{ a.appointment_time }}</b><span>{{ a.get_mode_display }} · {{ a.appointment_label }}</span></div>
+    {% endfor %}
+    <div class="pop-btns"><a href="{% url 'appointments' %}" class="b b-plum">View</a><button type="button" class="b b-white" onclick="document.getElementById('week-pop').remove()">Close</button></div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Questions people ask: one answer open at a time. The section keeps one fixed height, so nothing shifts when a card opens or closes.
+  (function () {
+    var items = Array.prototype.slice.call(document.querySelectorAll('.faq4-item'));
+    var right = document.querySelector('.faq4-right');
+    if (!items.length || !right) return;
+    function lock() {
+      right.style.minHeight = '';
+      var openH = 0, tallest = 0;
+      items.forEach(function (i) {
+        openH += i.querySelector('.faq4-a').offsetHeight;
+        tallest = Math.max(tallest, i.querySelector('.faq4-a > div').scrollHeight);
+      });
+      right.style.minHeight = (right.offsetHeight - openH + tallest) + 'px';
+    }
+    items.forEach(function (item) {
+      item.querySelector('.faq4-q').addEventListener('click', function () {
+        var was = item.classList.contains('open');
+        items.forEach(function (o) { o.classList.remove('open'); o.querySelector('.faq4-q').setAttribute('aria-expanded', 'false'); });
+        if (!was) { item.classList.add('open'); this.setAttribute('aria-expanded', 'true'); }
+      });
+    });
+    lock();
+    window.addEventListener('resize', lock);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(lock);
+  })();
+</script>
+<script>
+  // How it works: hover or tap a step to change the phone screen
+  (function () {
+    var steps = document.querySelectorAll('.hiw-step'), panes = document.querySelectorAll('.hiw-pane'), dots = document.querySelectorAll('.hiw-dots span'), cur = 0;
+    function show(i) {
+      if (i === cur) return; cur = i;
+      steps.forEach(function (b, n) { b.classList.toggle('on', n === i); });
+      panes.forEach(function (p, n) { p.classList.toggle('on', n === i); });
+      dots.forEach(function (d, n) { d.classList.toggle('on', n === i); });
+    }
+    steps.forEach(function (b) { var go = function () { show(+b.dataset.i); }; b.addEventListener('click', go); b.addEventListener('mouseenter', go); });
+  })();
+</script>
+{% endblock %}

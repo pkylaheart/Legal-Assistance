@@ -1,0 +1,66 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}Chat with {{ person }} · Staff{% endblock %}
+{% block content %}
+{% include "core/_page_head.html" with eyebrow="Messages" title=person %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="messages" %}
+  <div><a href="{% url 'staff_messages' %}" class="small">&larr; All messages</a></div>
+
+  <div class="card stack" style="gap:12px">
+    <div class="row-between">
+      <span class="small">
+        {% if chat.is_closed %}<span class="badge badge-green">Resolved</span>{% elif chat.handed_to_staff %}<span class="badge badge-yellow">With the team</span>{% else %}<span class="badge badge-new">AI helper</span>{% endif %}
+        {% if chat.escalated %}<span class="badge badge-red">Passed to Atty. Shine</span>{% endif %}
+        {% if chat.assigned_to %}<span class="muted">· With {{ chat.assigned_to.get_full_name|default:chat.assigned_to.username }}</span>{% endif %}
+        {% if chat.user and not chat.user.is_staff %}<span class="muted">· <a href="{% url 'staff_citizen_detail' chat.user.pk %}">Citizen page</a></span>{% endif %}
+      </span>
+      {% if not chat.is_closed %}
+      <div class="appt-actions">
+        {% if can_take and not chat.assigned_to or can_take and chat.assigned_to != request.user or not chat.handed_to_staff %}
+          <form method="post" action="{% url 'staff_message_takeover' chat.pk %}">{% csrf_token %}<button class="btn-small {% if chat.handed_to_staff %}btn-white{% else %}btn{% endif %}">{% if chat.handed_to_staff %}Assign to me{% else %}Take over from AI{% endif %}</button></form>
+        {% endif %}
+        {% if not chat.escalated %}<button type="button" class="btn-small btn-white" data-dialog="esc-dialog">Pass to Atty. Shine</button>{% endif %}
+        {% if can_resolve %}<form method="post" action="{% url 'staff_message_resolve' chat.pk %}" data-confirm="Mark this conversation as resolved? The citizen will be told.">{% csrf_token %}<button class="btn-small btn-white">Mark resolved</button></form>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+    {% if chat.escalated %}<p class="small" style="margin:0"><b>Why it was passed up:</b> {{ chat.escalation_reason }} <span class="muted">({{ chat.escalated_by.get_full_name|default:chat.escalated_by.username }}, {{ chat.escalated_at|date:"M j, g:i A" }}. The citizen cannot see this reason.)</span></p>
+      {% if not chat.is_closed and not can_resolve %}<p class="small muted" style="margin:0">Only Atty. Shine can resolve this chat.</p>{% endif %}{% endif %}
+  </div>
+
+  <div class="card smsg-thread" aria-label="Conversation" data-live="thread">
+    {% for m in thread %}
+      {% if m.sender == "sys" %}<p class="smsg-sys">{{ m.text }} <span>{{ m.created_at|date:"M j, g:i A" }}</span></p>
+      {% else %}
+      <div class="smsg-m smsg-{{ m.sender }}">
+        <div class="smsg-who">{% if m.sender == "user" %}{{ person }}{% elif m.sender == "bot" %}AI helper{% else %}{{ m.staff.get_full_name|default:m.staff.username|default:"Legal Assistance Team" }}{% endif %} <span>{{ m.created_at|date:"M j, g:i A" }}</span></div>
+        <div class="smsg-text">{{ m.text|linebreaksbr }}</div>
+      </div>
+      {% endif %}
+    {% empty %}<p class="muted small" style="margin:0">No messages.</p>{% endfor %}
+  </div>
+
+  {% if not chat.is_closed %}
+    {% if chat.handed_to_staff %}
+    <form method="post" action="{% url 'staff_message_reply' chat.pk %}" class="card stack" style="gap:10px">{% csrf_token %}
+      <label class="small lbl">Your reply
+        <textarea name="text" rows="3" class="input" required maxlength="1000" placeholder="Write your reply. The citizen sees it in their chat and under Messages."></textarea></label>
+      <div><button class="btn">Send reply</button></div>
+    </form>
+    {% else %}
+    <div class="card"><p class="small muted" style="margin:0">The AI helper is answering this citizen. Take over to reply yourself. The AI stops as soon as you do.</p></div>
+    {% endif %}
+    {% if not chat.escalated %}
+    <dialog id="esc-dialog" class="staff-dialog">
+      <form method="post" action="{% url 'staff_message_escalate' chat.pk %}" class="stack" style="gap:12px">{% csrf_token %}
+        <div><b>Pass this chat to Atty. Shine</b><br><span class="small muted">She is notified and sees your reason. The citizen is told only that it was passed to her.</span></div>
+        <textarea name="reason" rows="3" class="input" required minlength="5" maxlength="300" placeholder="Why does Atty. Shine need to handle this?" aria-label="Reason for Atty. Shine"></textarea>
+        <div class="row" style="justify-content:flex-end"><button type="button" class="btn-small btn-white" data-close>Cancel</button><button class="btn-small btn">Pass to Atty. Shine</button></div>
+      </form>
+    </dialog>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}{% include "staff/_dialog_js.html" %}{% endblock %}

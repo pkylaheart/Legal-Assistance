@@ -1,0 +1,38 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}Contact inquiries · Staff{% endblock %}
+{% block content %}
+{% include "core/_page_head.html" with title="Contact inquiries" sub="Sent from the public Contact page." %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="contacts" %}
+
+  <nav class="staff-tabs" aria-label="Inquiry lists" data-live="tabs">
+    {% for key, label, n in tabs %}<a href="?tab={{ key }}" {% if tab == key %}class="is-on" aria-current="page"{% endif %}>{{ label }} ({{ n }})</a>{% endfor %}
+  </nav>
+
+  <form method="get" class="card staff-filters">
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <label class="small lbl" style="flex:2 1 240px">Search<input type="text" name="q" value="{{ q }}" placeholder="Name, email, phone or words in the message" class="input"></label>
+    <label class="small lbl" style="flex:1 1 180px">Topic
+      <select name="topic" class="input"><option value="">All topics</option>{% for v, l in topics %}<option value="{{ v }}" {% if v == topic %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+    <div class="row" style="flex:none"><button class="btn-small btn">Filter</button><a href="?tab={{ tab }}" class="btn-small btn-white">Clear</a></div>
+  </form>
+
+  <div class="card table-wrap" data-live="list">
+    <table class="table appt-table">
+      <tr><th>From</th><th>Message</th><th>Received</th><th>Status</th><th>Actions</th></tr>
+      {% for c in page %}
+        <tr>
+          <td><a href="{% url 'staff_contact_detail' c.pk %}"><b>{{ c.name }}</b></a><br><span class="small muted">{{ c.email }}{% if c.phone %}<br>{{ c.phone }}{% endif %}</span></td>
+          <td class="small"><b>{{ c.topic }}</b><br>{{ c.message|truncatechars:90 }}</td>
+          <td class="small" style="white-space:nowrap">{{ c.created_at|date:"M j, Y" }}<br><span class="muted">{{ c.created_at|date:"g:i A" }}</span></td>
+          <td style="white-space:nowrap">{% if c.is_handled %}<span class="badge badge-green">{% if c.replied_at %}Replied{% else %}Handled{% endif %}</span>{% if c.handled_by %}<br><span class="small muted">by {{ c.handled_by.get_full_name|default:c.handled_by.username }}</span>{% endif %}{% else %}<span class="badge badge-yellow">New</span>{% endif %}</td>
+          <td class="appt-cell"><div class="appt-actions"><a href="{% url 'staff_contact_detail' c.pk %}" class="btn-small {% if c.is_handled %}btn-white{% else %}btn{% endif %}">{% if c.is_handled %}View{% else %}Open{% endif %}</a></div></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="muted">{% if q or topic %}No inquiries match. Try clearing the filters.{% elif tab == "new" %}No new inquiries.{% else %}Nothing has been handled yet.{% endif %}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% include "staff/_pager.html" %}
+</section>
+{% endblock %}

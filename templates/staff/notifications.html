@@ -1,0 +1,28 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}Notifications · Staff{% endblock %}
+{% block content %}
+{% include "core/_page_head.html" with title="Notifications" %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="notifications" %}
+
+  <form method="post" class="row" style="justify-content:flex-end">{% csrf_token %}
+    <input type="hidden" name="action" value="read_all">
+    <button class="btn-small btn-white">Mark all as read</button>
+  </form>
+
+  <div class="card table-wrap" data-live="notes">
+    <table class="table">
+      <tr><th>Alert</th><th>When</th></tr>
+      {% for n in page %}
+        <tr>
+          <td>{% if not n.is_read %}<span class="badge badge-new">New</span> {% endif %}<a href="{% url 'open_notification' n.pk %}">{% if not n.is_read %}<b>{{ n.text }}</b>{% else %}{{ n.text }}{% endif %}</a>{% if n.request %}<br><span class="small muted">{{ n.request.reference }}</span>{% endif %}</td>
+          <td class="small muted">{{ n.created_at|date:"M j, g:i A" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="2" class="muted">No notifications yet.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% include "staff/_pager.html" %}
+</section>
+{% endblock %}

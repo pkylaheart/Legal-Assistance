@@ -1,0 +1,51 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}Reports · Staff{% endblock %}
+{% block content %}
+{% include "core/_page_head.html" with title="Reports" sub="Preview, then download as PDF or Excel." %}
+<section class="container page-body stack">
+  {% include "staff/_nav.html" with active="reports" %}
+
+  <nav class="staff-tabs" aria-label="Report types">
+    {% for key, label, qs in tabs %}<a href="?{{ qs }}" {% if report == key %}class="is-on" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+
+  <form method="get" class="card staff-filters" data-manual>
+    <input type="hidden" name="report" value="{{ report }}">
+    <label class="small lbl sflt-half" style="flex:1 1 150px">{% if report == "appointments" %}Appointment from{% else %}From{% endif %}{{ form.date_from }}</label>
+    <label class="small lbl sflt-half" style="flex:1 1 150px">{% if report == "appointments" %}Appointment to{% else %}To{% endif %}{{ form.date_to }}</label>
+    {% if "status" in shows %}<label class="small lbl sflt-half" style="flex:1 1 170px">Status{{ form.status }}</label>{% endif %}
+    {% if "kind" in shows %}<label class="small lbl sflt-half" style="flex:1 1 150px">Type{{ form.kind }}</label>{% endif %}
+    {% if "area" in shows %}<label class="small lbl sflt-half" style="flex:1 1 190px">Practice area{{ form.area }}</label>{% endif %}
+    {% if "rating" in shows %}<label class="small lbl sflt-half" style="flex:1 1 140px">Rating{{ form.rating }}</label>{% endif %}
+    <div class="srep-presets sflt-full" style="flex:1 1 100%"><span class="small muted">Quick range:</span>{% for label, qs in presets %}<a href="?{{ qs }}" class="btn-small btn-white">{{ label }}</a>{% endfor %}</div>
+    <div class="row" style="flex:none"><button class="btn-small btn">Preview</button><a href="?report={{ report }}" class="btn-small btn-white">Clear</a></div>
+  </form>
+  {% for field in form %}{% if form.is_bound %}{% for err in field.errors %}<div class="flash2 error">{{ err }}</div>{% endfor %}{% endif %}{% endfor %}
+
+  {% if data %}
+  <div class="card stack">
+    <div class="row-between">
+      <span class="small muted">{{ filters_text }} · {{ data.total }} record{{ data.total|pluralize }}{% if data.total > 5000 %} (a download holds the first 5,000){% endif %}</span>
+      <div class="row">
+        <a href="{% url 'staff_report_export' 'pdf' %}?{{ export_qs }}" class="btn-small btn">Download PDF</a>
+        <a href="{% url 'staff_report_export' 'xlsx' %}?{{ export_qs }}" class="btn-small btn-white">Download Excel</a>
+      </div>
+    </div>
+    <div class="srep-sum">
+      {% for heading, items in data.summary %}
+        <div><h3>{{ heading }}</h3><table>{% for label, n in items %}<tr><td>{{ label }}</td><td>{{ n }}</td></tr>{% empty %}<tr><td colspan="2" class="muted">Nothing to show</td></tr>{% endfor %}</table></div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card table-wrap">
+    <table class="table sstk">
+      <tr class="sstk-head">{% for h in data.headers %}<th>{{ h }}</th>{% endfor %}</tr>
+      {% for row in preview_rows %}<tr>{% for label, c in row %}<td class="small" data-label="{{ label }}" style="overflow-wrap:anywhere">{{ c }}</td>{% endfor %}</tr>
+      {% empty %}<tr><td colspan="{{ data.headers|length }}" class="muted"><div class="sfb-empty"><span>No records match these filters. Try a wider date range.</span><a href="?report={{ report }}" class="btn-small btn-white">Clear filters</a></div></td></tr>{% endfor %}
+    </table>
+  </div>
+  {% if data.total > 10 %}<p class="small muted" style="margin:0">Preview of the first 10 records. The download has all of them.</p>{% endif %}
+  {% endif %}
+</section>
+{% endblock %}

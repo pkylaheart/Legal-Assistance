@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load booking %}
+{% block title %}Request sent!{% endblock %}
+{% block content %}
+<section class="qw-page"><div class="qw-wrap">
+{# Booking "Request sent!" screen from the prototype (bookDone). Ask / complaint use request_sent.html. #}
+<a href="{% url 'appointments' %}" class="qw-home">Back to my appointments</a>
+<h1 class="qw-h1">Book a consultation</h1>
+<p class="qw-lead">Pick a day and time. Staff confirm it within 1–2 working days.</p>
+<div class="qw-card bk-card bk-done">
+  <span class="qw-done-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1e7a46" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+  <h2 class="qw-done-h">Request sent!</h2>
+  <p class="qw-done-p">Reference no. <b>{{ req.reference }}</b>. Staff will check it and confirm your schedule within 1–2 working days. We'll message you here.</p>
+  <div class="bk-bring">
+    <span class="bk-bring-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fdcf08" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h4M14.5 13.5h3"/></svg></span>
+    <div>{% if req.mode|mode_label == "Online" %}<b>How the online meeting works</b><span>Once staff confirm, the video call link is sent to your Messages 1 hour before your appointment. A Join button also shows on your appointment card.</span>{% else %}<b>Don't forget to bring</b><span>1 valid ID (original + photocopy) and any papers about your concern.</span>{% endif %}</div>
+  </div>
+  <div class="qw-done-actions">
+    <a href="{% url 'appointments' %}" class="btn btn-dark qw-done-btn">View my appointments</a>
+    <a href="{% url 'home' %}" class="qw-home qw-done-home">Back to home</a>
+  </div>
+</div>
+</div></section>
+{% endblock %}

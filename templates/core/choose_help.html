@@ -1,0 +1,14 @@
+{% extends "core/portal.html" %}
+{% block title %}Get Legal Help{% endblock %}
+{% block portal %}
+<h1 class="ph">What do you need?</h1>
+<p class="ph-sub">Pick the one that fits your problem. Not sure? Choose Ask a legal question and our staff will guide you.</p>
+<div class="wiz-steps"><span class="on">1 Choose</span><span>2 Details</span><span>3 Review</span></div>
+<section>
+  <div class="grid-3">
+    {% for key, item in kinds.items %}
+      <a href="{% url 'request_new' key %}" class="help-pick"><span class="req-ic ic-{{ key }}">{% include "core/_kind_icon.html" with kind=key %}</span><b>{{ item.title }}</b><span class="muted">{{ item.desc }}</span></a>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "core/portal.html" %}
+{% block title %}Settings{% endblock %}
+{% block portal %}
+<h1 class="ph">Settings</h1>
+<p class="ph-sub">Manage your password, notifications and data.</p>
+<form method="post" id="st-form">
+  {% csrf_token %}
+  <div class="card st-card"><h2 class="pf-h">Security</h2>
+    <div class="st-grid">
+      <div><label class="pf-lbl" for="id_new_password1">New password</label><input type="password" name="new_password1" id="id_new_password1" class="pf-in" autocomplete="new-password">
+        {% for e in pw_form.new_password1.errors %}<div class="pf-err">{{ e }}</div>{% endfor %}</div>
+      <div><label class="pf-lbl" for="id_new_password2">Confirm password</label><input type="password" name="new_password2" id="id_new_password2" class="pf-in" autocomplete="new-password">
+        {% for e in pw_form.new_password2.errors %}<div class="pf-err">{{ e }}</div>{% endfor %}</div>
+    </div>
+  </div>
+  <div class="card st-card"><h2 class="pf-h">Notifications</h2>
+    {% for name, label, on in prefs %}
+    <label class="st-check"><input type="checkbox" name="{{ name }}"{% if on %} checked{% endif %}><span>{{ label }}</span></label>
+    {% endfor %}
+  </div>
+  <div class="card st-card"><h2 class="pf-h">Your data</h2>
+    <p class="st-p">Download a copy of your information or ask us to delete your account. Some case records may need to be kept by law.</p>
+    <div class="st-btns">
+      <a href="{% url 'download_my_data' %}" class="st-out">Download my data</a>
+      <button type="submit" form="del-form" class="st-out st-del">Request account deletion</button>
+    </div>
+  </div>
+  <div class="st-save"><button type="submit" class="st-dark">Save changes</button>{% if saved %}<span class="st-ok">Saved.</span>{% endif %}</div>
+</form>
+<form method="post" action="{% url 'request_account_deletion' %}" id="del-form">{% csrf_token %}</form>
+{% endblock %}
