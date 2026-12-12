@@ -54,18 +54,8 @@ Citizens log in with their **email**. Staff can use their email or username. Dem
 |---|---|---|
 | `attyshine@example.com` (`attyshine`) | `demo12345` | Atty. Shine (attorney, can open `/staff/` and `/admin/`) |
 | `staff@example.com` (`staff`) | `demo12345` | Legal Assistance staff (`/staff/`) |
-| `maria@example.com` | `demo12345` | Citizen |
 
-## Images from Figma
 
-Export these from the Figma file and put them in `static/img/`:
-
-| File name | What it is |
-|---|---|
-| `logo.png` | "Konsehal Atty. Sunshine Abcede" logo (nav bar and footer) |
-| `lawyer.png` | Atty. Shine cutout photo for "Meet Your Lawyer" |
-
-The site still works without them (it hides the logo and uses another photo).
 
 ## Project structure
 
@@ -82,42 +72,6 @@ core/
 templates/        HTML pages (base.html has the nav bar and footer)
 static/           CSS, images, video
 ```
-
-## Uploading to PythonAnywhere (short version)
-
-1. Clone the repo in a PythonAnywhere Bash console and install Django.
-2. Run `python manage.py makemigrations core`, `migrate`, `collectstatic`, and `seed_demo`.
-3. In the **Web** tab, set the WSGI file to use `legalsite.settings`, and add a static mapping:
-   `/static/` → `.../legal-assistance/staticfiles`.
-   **Do not map `/media/`.** Uploaded IDs and evidence are private and are opened through `/files/<id>/`,
-   which checks who is logged in.
-4. In the WSGI file, before the Django lines, set the secrets:
-   `os.environ["DJANGO_SECRET_KEY"] = "a-long-random-text"` and `os.environ["DJANGO_DEBUG"] = "0"`.
-   For real text messages also set `SEMAPHORE_API_KEY`.
-5. Add your site address to `ALLOWED_HOSTS` in `legalsite/settings.py`.
-6. Also set these in the WSGI file:
-   - `SITE_URL` = your site address (for example `https://yourname.pythonanywhere.com`). The links in emails and texts use it.
-   - `EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"` with `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`,
-     `EMAIL_HOST_PASSWORD` and `DEFAULT_FROM_EMAIL`. Without these, emails are only printed to the server log.
-   - `SMS_DEMO_SHOW_CODE = "0"` before real use. While it is `1`, the phone code is shown on screen (demo only).
-7. In the **Tasks** tab, add two scheduled tasks (use the full path to `manage.py`):
-   - Daily: `python manage.py send_reminders` (emails tomorrow's appointment reminders).
-   - Weekly: `python manage.py send_weekly_summary` (the weekly summary for staff who switched it on).
-
-## How the two sides stay connected
-
-- **Live updates.** Every open page asks `/live/pulse/` every 4 seconds for a short code that changes when any data
-  changes. Only then does the page re-fetch itself and swap in the parts marked `data-live` (a full check also runs
-  every 60 seconds). Parts marked `data-live-reload` reload the whole page instead, but never while someone is typing.
-  This is polling, not websockets, because PythonAnywhere runs the site as a normal WSGI app.
-- **ID check.** The citizen uploads the front and back of an ID, which goes to staff as "pending" (ID verification
-  page). Staff approve or reject it with a reason. The citizen is notified, and their booking page unlocks or shows the
-  reason. A citizen can only book after the ID is approved.
-- **Ratings.** When a request is finished (Closed, Completed or Resolved), the citizen can rate it once from the request
-  page. The rating shows on the staff Feedback page and in Analytics.
-- **Closed days.** When staff close a day, citizens already booked on that day are notified, and their Appointments
-  page asks them to pick a new time.
-
 
 ## Database tables
 
